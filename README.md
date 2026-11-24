@@ -4,8 +4,19 @@ Sistem informasi pencatatan barang hilang dan barang ditemukan di lingkungan UIN
 
 **Kelompok 2 — Manajemen Proyek Sistem Informasi**
 
-> Status: **Tahap 1 selesai** (inisialisasi project). Belum ada fitur bisnis.
-> Tahap berikutnya: koneksi database MySQL dan fondasi autentikasi.
+> Status: **Tahap 2 selesai** (database MySQL + fondasi autentikasi). Belum ada modul laporan.
+> Tahap berikutnya: role pengguna/admin, middleware, layout, dan navigasi.
+
+---
+
+## Fitur yang sudah tersedia
+
+- Registrasi akun (nama, email, password) — tanpa verifikasi email (sesuai D-02).
+- Login dan logout.
+- Halaman dashboard privat yang hanya bisa diakses setelah login.
+- Ubah profil dan ubah password.
+- Lupa password / reset password lewat email.
+- Semua input divalidasi di sisi server; password di-hash dengan bcrypt.
 
 ---
 
@@ -17,7 +28,7 @@ Sistem informasi pencatatan barang hilang dan barang ditemukan di lingkungan UIN
 | Composer | 2.9.7 | Manajemen dependensi PHP |
 | Node.js | 26.13.0 | Build aset frontend (Tailwind/Vite) |
 | npm | 12.2.2 | — |
-| MySQL / MariaDB | 8.x / 10.4+ | Diperlukan mulai Tahap 2 |
+| MySQL / MariaDB | 10.4.32 (MariaDB) | Wajib. Database: `uinsi_lost_found` |
 | Git | 2.51.1 | Version control |
 
 Framework: **Laravel 13.43** dengan Blade + Tailwind CSS.
@@ -30,20 +41,26 @@ Framework: **Laravel 13.43** dengan Blade + Tailwind CSS.
 # 1. Masuk ke folder project
 cd uinsi-lost-found
 
-# 2. Pasang dependensi PHP
+# 2. Buat database (sekali saja)
+#    Bisa lewat phpMyAdmin, atau dari terminal:
+#    mysql -u root -e "CREATE DATABASE uinsi_lost_found CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+# 3. Pasang dependensi PHP
 composer install
 
-# 3. Siapkan file environment
+# 4. Siapkan file environment
 copy .env.example .env        # Windows
 # cp .env.example .env        # Linux/macOS
 
-# 4. Buat application key
+# 5. Sesuaikan DB_USERNAME dan DB_PASSWORD di .env dengan MySQL lokal
+
+# 6. Buat application key
 php artisan key:generate
 
-# 5. Jalankan migration
+# 7. Jalankan migration
 php artisan migrate
 
-# 6. Pasang dan build aset frontend
+# 8. Pasang dan build aset frontend
 npm install
 npm run build
 ```
@@ -72,7 +89,9 @@ php artisan test
 
 ## Catatan konfigurasi
 
-- **Database**: saat ini memakai **SQLite** (`database/database.sqlite`) agar project langsung dapat dijalankan. Koneksi MySQL/MariaDB sudah disiapkan (dikomentari) di `.env.example` dan akan diaktifkan pada Tahap 2 dengan database `uinsi_lost_found`.
+- **Database**: **MySQL/MariaDB** dengan database `uinsi_lost_found` (charset `utf8mb4`, collation `utf8mb4_unicode_ci`). Nilai default `.env.example` memakai `root` tanpa password untuk XAMPP; sesuaikan bila berbeda.
+- **Autentikasi**: Laravel Breeze (stack Blade). Verifikasi email **tidak diaktifkan** sesuai keputusan D-02 — rute verifikasi bawaan Breeze ada tetapi tidak memblokir akses.
+- **Test**: memakai SQLite in-memory (lihat `phpunit.xml`), jadi tidak mengganggu database MySQL pengembangan.
 - **Timezone**: `Asia/Makassar` (dapat diubah lewat `APP_TIMEZONE`).
 - **Locale**: `id` untuk antarmuka, `id_ID` untuk data faker.
 - **`.env` tidak masuk Git.** Jangan pernah meng-commit kredensial, password demo, atau kunci aplikasi.
