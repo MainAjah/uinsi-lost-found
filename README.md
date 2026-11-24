@@ -4,8 +4,8 @@ Sistem informasi pencatatan barang hilang dan barang ditemukan di lingkungan UIN
 
 **Kelompok 2 — Manajemen Proyek Sistem Informasi**
 
-> Status: **Tahap 2 selesai** (database MySQL + fondasi autentikasi). Belum ada modul laporan.
-> Tahap berikutnya: role pengguna/admin, middleware, layout, dan navigasi.
+> Status: **Tahap 3 selesai** (role user/admin, otorisasi, layout, navigasi). Belum ada modul laporan.
+> Tahap berikutnya: migration, model, relasi, dan seeder data inti.
 
 ---
 
@@ -17,6 +17,9 @@ Sistem informasi pencatatan barang hilang dan barang ditemukan di lingkungan UIN
 - Ubah profil dan ubah password.
 - Lupa password / reset password lewat email.
 - Semua input divalidasi di sisi server; password di-hash dengan bcrypt.
+- **Role `user` dan `admin`** dengan pemeriksaan otorisasi di backend.
+- Area admin (`/admin`) yang hanya dapat dibuka admin; pengguna biasa mendapat 403.
+- Navigasi publik, navigasi pengguna, dan menu Admin yang muncul hanya untuk admin.
 
 ---
 
@@ -84,6 +87,33 @@ composer run dev
 ```bash
 php artisan test
 ```
+
+## Akun admin demo
+
+Tambahkan variabel berikut ke `.env` (lokal, tidak di-commit):
+
+```dotenv
+DEMO_ADMIN_NAME="Admin Demo Kelompok 2"
+DEMO_ADMIN_EMAIL=admin.demo@example.test
+DEMO_ADMIN_PASSWORD="<password-pilihan-anda>"
+```
+
+Lalu jalankan seeder:
+
+```bash
+php artisan db:seed
+```
+
+Jika `DEMO_ADMIN_PASSWORD` kosong, seeder membuat password acak dan menampilkannya **sekali** di terminal. Jangan memakai password pribadi atau password produksi.
+
+## Peran pengguna
+
+| Peran | Akses |
+|---|---|
+| `user` | Dashboard, profil, dan (pada tahap berikutnya) laporan serta klaim miliknya |
+| `admin` | Semua akses pengguna + area `/admin` |
+
+Peran diperiksa di backend lewat middleware `admin`. Menyembunyikan menu saja tidak dianggap cukup.
 
 ---
 

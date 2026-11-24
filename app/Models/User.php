@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -18,7 +19,10 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * Get the attributes that should be cast.
+     * `role` sengaja TIDAK dimasukkan ke Fillable agar tidak bisa
+     * diubah lewat mass assignment (mencegah pengguna menaikkan
+     * hak aksesnya sendiri). Perubahan role harus eksplisit:
+     * $user->forceFill(['role' => UserRole::Admin])->save();
      *
      * @return array<string, string>
      */
@@ -27,6 +31,12 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => UserRole::class,
         ];
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::Admin;
     }
 }
