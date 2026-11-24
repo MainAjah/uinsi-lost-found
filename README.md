@@ -4,8 +4,8 @@ Sistem informasi pencatatan barang hilang dan barang ditemukan di lingkungan UIN
 
 **Kelompok 2 — Manajemen Proyek Sistem Informasi**
 
-> Status: **Tahap 3 selesai** (role user/admin, otorisasi, layout, navigasi). Belum ada modul laporan.
-> Tahap berikutnya: migration, model, relasi, dan seeder data inti.
+> Status: **Tahap 4 selesai** (struktur data inti, model, relasi, seeder). Belum ada UI laporan.
+> Tahap berikutnya: modul laporan kehilangan dan barang ditemukan.
 
 ---
 
@@ -20,6 +20,27 @@ Sistem informasi pencatatan barang hilang dan barang ditemukan di lingkungan UIN
 - **Role `user` dan `admin`** dengan pemeriksaan otorisasi di backend.
 - Area admin (`/admin`) yang hanya dapat dibuka admin; pengguna biasa mendapat 403.
 - Navigasi publik, navigasi pengguna, dan menu Admin yang muncul hanya untuk admin.
+- **Struktur data inti**: kategori, lokasi, laporan barang, klaim, notifikasi, dan log aktivitas admin.
+
+## Struktur data
+
+| Tabel | Isi | Catatan privasi |
+|---|---|---|
+| `users` | Akun + `role` (`user`/`admin`) | — |
+| `categories` | Kategori barang, `is_active` | — |
+| `locations` | Master lokasi kampus, `is_active` | — |
+| `item_reports` | Laporan hilang/temuan | `private_details`, `rejection_reason` **disembunyikan dari serialisasi** |
+| `claims` | Klaim kepemilikan | `ownership_evidence`, `evidence_file_path`, `admin_note` **disembunyikan** |
+| `notifications` | Notifikasi in-app | hanya milik satu pengguna |
+| `admin_activity_logs` | Jejak aksi admin | append-only (tanpa `updated_at`) |
+
+Aturan yang dijaga di level model:
+
+- `status` laporan dan klaim **tidak fillable** — status hanya berubah lewat aksi admin, bukan dari input form.
+- `user_id` laporan dan `claimant_id` klaim **tidak fillable** — selalu diambil dari pengguna yang login.
+- Satu pengguna hanya boleh punya satu klaim per laporan (unique index).
+- Kategori/lokasi tidak dapat dihapus selama masih dipakai laporan (`restrictOnDelete`).
+- Laporan memakai soft delete agar jejak audit tidak hilang.
 
 ---
 
@@ -104,7 +125,10 @@ Lalu jalankan seeder:
 php artisan db:seed
 ```
 
-Jika `DEMO_ADMIN_PASSWORD` kosong, seeder membuat password acak dan menampilkannya **sekali** di terminal. Jangan memakai password pribadi atau password produksi.
+Seeder membuat: 1 akun admin, 2 akun pengguna demo, 7 kategori awal, dan 8 lokasi awal.
+Daftar lokasi masih usulan umum dan perlu disesuaikan dengan kondisi kampus (lihat D-03).
+
+Jika `DEMO_ADMIN_PASSWORD` atau `DEMO_USER_PASSWORD` kosong, seeder membuat password acak dan menampilkannya **sekali** di terminal. Jangan memakai password pribadi atau password produksi.
 
 ## Peran pengguna
 
