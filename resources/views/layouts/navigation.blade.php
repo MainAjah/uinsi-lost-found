@@ -12,8 +12,30 @@
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                    <x-nav-link :href="route('public.reports.index')" :active="request()->routeIs('public.reports.*')">
+                        {{ __('Daftar Laporan') }}
+                    </x-nav-link>
+
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
+                    </x-nav-link>
+
+                    <x-nav-link :href="route('reports.index')" :active="request()->routeIs('reports.*')">
+                        {{ __('Laporan Saya') }}
+                    </x-nav-link>
+
+                    <x-nav-link :href="route('claims.index')" :active="request()->routeIs('claims.*')">
+                        {{ __('Klaim Saya') }}
+                    </x-nav-link>
+
+                    @php($unreadNotifications = Auth::user()->notifications()->unread()->count())
+                    <x-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')">
+                        {{ __('Notifikasi') }}
+                        @if ($unreadNotifications > 0)
+                            <span class="ms-1.5 inline-flex items-center rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-semibold text-white">
+                                {{ $unreadNotifications }}
+                            </span>
+                        @endif
                     </x-nav-link>
 
                     @if (Auth::user()->isAdmin())
@@ -73,8 +95,24 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
+            <x-responsive-nav-link :href="route('public.reports.index')" :active="request()->routeIs('public.reports.*')">
+                {{ __('Daftar Laporan') }}
+            </x-responsive-nav-link>
+
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('reports.index')" :active="request()->routeIs('reports.*')">
+                {{ __('Laporan Saya') }}
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('claims.index')" :active="request()->routeIs('claims.*')">
+                {{ __('Klaim Saya') }}
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')">
+                {{ __('Notifikasi') }}
             </x-responsive-nav-link>
 
             @if (Auth::user()->isAdmin())

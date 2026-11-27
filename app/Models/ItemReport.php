@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ClaimStatus;
 use App\Enums\ReportStatus;
 use App\Enums\ReportType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -103,5 +104,31 @@ class ItemReport extends Model
     public function isOwnedBy(?User $user): bool
     {
         return $user !== null && $this->user_id === $user->id;
+    }
+
+    /**
+     * Laporan dapat diklaim jika berjenis `found`, berstatus `published`,
+     * belum memiliki klaim yang disetujui, bukan milik pengguna yang sama,
+     * dan pengguna belum pernah mengajukan klaim pada laporan ini.
+     */
+    public function isClaimableBy(?User $user): bool
+    {
+        if ($this->type !== ReportType::Found || ! $this->status->acceptsClaims()) {
+            return false;
+        }
+
+        if ($this->claims()->where('status', ClaimStatus::Approved->value)->exists()) {
+            return false;
+        }
+
+        if ($user === null) {
+            return true;
+        }
+
+        if ($this->isOwnedBy($user)) {
+            return false;
+        }
+
+        return ! $this->claims()->where('claimant_id', $user->id)->exists();
     }
 }

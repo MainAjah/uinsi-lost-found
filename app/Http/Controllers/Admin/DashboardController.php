@@ -2,20 +2,39 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ClaimStatus;
+use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Claim;
+use App\Models\ItemReport;
 use Illuminate\Contracts\View\View;
 
 class DashboardController extends Controller
 {
-    /**
-     * Kerangka dashboard admin.
-     *
-     * Sengaja belum menampilkan statistik apa pun: modul laporan,
-     * klaim, dan kategori belum ada. Angka yang ditampilkan sebelum
-     * modulnya ada akan menyesatkan.
-     */
     public function index(): View
     {
-        return view('admin.dashboard');
+        $pendingReportsCount = ItemReport::query()
+            ->where('status', ReportStatus::PendingReview->value)
+            ->count();
+
+        $pendingClaimsCount = Claim::query()
+            ->whereIn('status', [
+                ClaimStatus::Submitted->value,
+                ClaimStatus::UnderReview->value,
+            ])
+            ->count();
+
+        $pendingReports = ItemReport::query()
+            ->with(['user', 'category', 'location'])
+            ->where('status', ReportStatus::PendingReview->value)
+            ->latest()
+            ->limit(5)
+            ->get();
+
+        return view('admin.dashboard', [
+            'pendingReportsCount' => $pendingReportsCount,
+            'pendingClaimsCount' => $pendingClaimsCount,
+            'pendingReports' => $pendingReports,
+        ]);
     }
 }

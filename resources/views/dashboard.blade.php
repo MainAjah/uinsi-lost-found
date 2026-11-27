@@ -19,17 +19,28 @@
                         {{ __('Selamat datang, :nama', ['nama' => Auth::user()->name]) }}
                     </h3>
                     <p class="mt-1 text-sm text-gray-600">{{ Auth::user()->email }}</p>
-                    <p class="mt-3 text-sm text-gray-600">
-                        {{ __('Modul laporan barang hilang dan barang ditemukan akan tersedia pada Tahap 5.') }}
-                    </p>
+                    <div class="mt-4 flex flex-wrap gap-3">
+                        <a href="{{ route('reports.create', ['type' => 'lost']) }}"
+                           class="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white transition hover:bg-indigo-700">
+                            {{ __('Laporkan Barang Hilang') }}
+                        </a>
+                        <a href="{{ route('reports.create', ['type' => 'found']) }}"
+                           class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gray-700 transition hover:bg-gray-50">
+                            {{ __('Laporkan Barang Ditemukan') }}
+                        </a>
+                        <a href="{{ route('reports.index') }}"
+                           class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gray-700 transition hover:bg-gray-50">
+                            {{ __('Lihat Laporan Saya') }}
+                        </a>
+                    </div>
                 </div>
             </div>
 
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-10 text-center">
-                    <h3 class="text-base font-medium text-gray-900">{{ __('Belum ada laporan') }}</h3>
+                    <h3 class="text-base font-medium text-gray-900">{{ __('Kelola Laporan Anda') }}</h3>
                     <p class="mt-2 text-sm text-gray-500">
-                        {{ __('Daftar laporan Anda akan muncul di sini setelah modul laporan tersedia.') }}
+                        {{ __('Gunakan menu Laporan Saya untuk memantau status review atau membuat laporan baru.') }}
                     </p>
                 </div>
             </div>

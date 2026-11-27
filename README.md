@@ -4,8 +4,8 @@ Sistem informasi pencatatan barang hilang dan barang ditemukan di lingkungan UIN
 
 **Kelompok 2 — Manajemen Proyek Sistem Informasi**
 
-> Status: **Tahap 4 selesai** (struktur data inti, model, relasi, seeder). Belum ada UI laporan.
-> Tahap berikutnya: modul laporan kehilangan dan barang ditemukan.
+> Status: modul laporan, pencarian, klaim, notifikasi, dan area admin sudah tersedia.
+> Tahap 11 (audit keamanan dan stabilisasi) sedang berjalan — lihat `TAHAP_11_AUDIT_KEAMANAN.md` di folder induk.
 
 ---
 
@@ -84,10 +84,16 @@ php artisan key:generate
 # 7. Jalankan migration
 php artisan migrate
 
-# 8. Pasang dan build aset frontend
+# 8. Buat tautan folder upload publik (foto laporan)
+php artisan storage:link
+
+# 9. Pasang dan build aset frontend
 npm install
 npm run build
 ```
+
+> Tanpa `php artisan storage:link`, foto laporan tersimpan tetapi tidak tampil
+> di halaman publik maupun dashboard.
 
 ## Menjalankan aplikasi
 
@@ -171,6 +177,7 @@ Dokumen kerja berada di folder induk (`D:\Lost and Found`):
 
 - `PANDUAN_CODING_BERTAHAP_UINSI_LOST_FOUND.md` — urutan kerja 13 tahap
 - `TAHAP_0_RINGKASAN_KEBUTUHAN.md` — ringkasan kebutuhan dan alur sistem
+- `TAHAP_11_AUDIT_KEAMANAN.md` — matriks uji, temuan, dan risiko Tahap 11
 - `KEPUTUSAN_PROYEK.md` — catatan keputusan proyek
 
 ---
