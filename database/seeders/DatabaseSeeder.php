@@ -7,11 +7,10 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed database pengembangan.
+     * Seed database pengembangan dan demo.
      *
-     * Hanya akun demo dan data referensi berlabel. Tidak ada laporan
-     * contoh di sini — data laporan demo dibuat terpisah pada Tahap 12
-     * agar tidak tercampur dengan data pengujian.
+     * Akun demo, data referensi, dan laporan fiktif berlabel `[DEMO]`.
+     * `DemoReportSeeder` otomatis dilewati bila APP_ENV=production.
      */
     public function run(): void
     {
@@ -20,6 +19,7 @@ class DatabaseSeeder extends Seeder
             DemoUserSeeder::class,
             CategorySeeder::class,
             LocationSeeder::class,
+            DemoReportSeeder::class,
         ]);
     }
 }

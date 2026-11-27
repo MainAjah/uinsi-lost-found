@@ -1,46 +1,76 @@
 # UINSI Lost & Found
 
-Sistem informasi pencatatan barang hilang dan barang ditemukan di lingkungan UIN Sultan Aji Muhammad Idris Samarinda (UINSI).
+Sistem informasi pencatatan **barang hilang** dan **barang ditemukan** di lingkungan
+UIN Sultan Aji Muhammad Idris Samarinda (UINSI).
 
 **Kelompok 2 — Manajemen Proyek Sistem Informasi**
 
-> Status: modul laporan, pencarian, klaim, notifikasi, dan area admin sudah tersedia.
-> Tahap 11 (audit keamanan dan stabilisasi) sedang berjalan — lihat `TAHAP_11_AUDIT_KEAMANAN.md` di folder induk.
+Aplikasi web Laravel + Blade + Tailwind CSS untuk:
+melaporkan barang, moderasi admin, pencarian publik, klaim kepemilikan,
+notifikasi in-app, dan pencatatan serah terima barang.
+
+> Status: seluruh tahap 0–12 selesai untuk keperluan akademik/demo.
+> Aplikasi ini **belum** dideploy ke produksi dan belum melalui pengujian beban.
 
 ---
 
-## Fitur yang sudah tersedia
+## Daftar isi
 
-- Registrasi akun (nama, email, password) — tanpa verifikasi email (sesuai D-02).
-- Login dan logout.
-- Halaman dashboard privat yang hanya bisa diakses setelah login.
-- Ubah profil dan ubah password.
-- Lupa password / reset password lewat email.
-- Semua input divalidasi di sisi server; password di-hash dengan bcrypt.
-- **Role `user` dan `admin`** dengan pemeriksaan otorisasi di backend.
-- Area admin (`/admin`) yang hanya dapat dibuka admin; pengguna biasa mendapat 403.
-- Navigasi publik, navigasi pengguna, dan menu Admin yang muncul hanya untuk admin.
-- **Struktur data inti**: kategori, lokasi, laporan barang, klaim, notifikasi, dan log aktivitas admin.
+- [Fitur](#fitur)
+- [Kebutuhan perangkat](#kebutuhan-perangkat)
+- [Instalasi dari nol](#instalasi-dari-nol)
+- [Menjalankan aplikasi](#menjalankan-aplikasi)
+- [Data demo dan akun demo](#data-demo-dan-akun-demo)
+- [Menjalankan test](#menjalankan-test)
+- [Backup dan restore](#backup-dan-restore)
+- [Keamanan dan privasi data](#keamanan-dan-privasi-data)
+- [Struktur proyek](#struktur-proyek)
+- [Dokumentasi](#dokumentasi)
+- [Batasan yang diketahui](#batasan-yang-diketahui)
 
-## Struktur data
+---
 
-| Tabel | Isi | Catatan privasi |
-|---|---|---|
-| `users` | Akun + `role` (`user`/`admin`) | — |
-| `categories` | Kategori barang, `is_active` | — |
-| `locations` | Master lokasi kampus, `is_active` | — |
-| `item_reports` | Laporan hilang/temuan | `private_details`, `rejection_reason` **disembunyikan dari serialisasi** |
-| `claims` | Klaim kepemilikan | `ownership_evidence`, `evidence_file_path`, `admin_note` **disembunyikan** |
-| `notifications` | Notifikasi in-app | hanya milik satu pengguna |
-| `admin_activity_logs` | Jejak aksi admin | append-only (tanpa `updated_at`) |
+## Fitur
 
-Aturan yang dijaga di level model:
+### Publik (tanpa login)
 
-- `status` laporan dan klaim **tidak fillable** — status hanya berubah lewat aksi admin, bukan dari input form.
-- `user_id` laporan dan `claimant_id` klaim **tidak fillable** — selalu diambil dari pengguna yang login.
+- Beranda dengan ringkasan dan laporan terbaru.
+- Daftar laporan hilang/temuan yang sudah dipublikasikan.
+- Pencarian kata kunci dan filter jenis, kategori, lokasi, serta rentang tanggal.
+- Detail laporan dengan foto.
+- Registrasi, login, lupa/reset password.
+
+### Pengguna (login)
+
+- Dashboard privat.
+- Membuat, melihat, mengubah, dan menghapus laporan **selama masih Menunggu Review**.
+- Foto laporan (JPG/PNG/WebP, maksimal 2 MB) dengan pembersihan metadata EXIF.
+- Detail privat laporan yang hanya terlihat pelapor dan admin.
+- Mengajukan klaim kepemilikan pada laporan barang ditemukan.
+- Melampirkan bukti klaim (JPG/PNG/WebP/PDF, maksimal 2 MB) pada penyimpanan privat.
+- Memantau status klaim dan memperbarui klaim saat diminta informasi tambahan.
+- Notifikasi in-app (laporan dimoderasi, klaim ditinjau/disetujui/ditolak, serah terima).
+- Ubah profil, ubah password, dan hapus akun.
+
+### Admin
+
+- Dashboard jumlah laporan menunggu review dan klaim aktif.
+- Moderasi laporan: setujui/publikasikan, tolak dengan alasan, tandai sudah dikembalikan.
+- Moderasi klaim: sedang ditinjau, minta informasi tambahan, setujui, tolak.
+- Penolakan otomatis klaim lain saat satu klaim disetujui.
+- Pengelolaan kategori (tambah/ubah/nonaktifkan/hapus bila tidak dipakai).
+- Jejak audit aksi admin yang bersifat append-only.
+
+### Aturan yang dijaga di backend
+
+- `status` laporan/klaim **tidak fillable** — hanya berubah lewat aksi admin.
+- `user_id` laporan dan `claimant_id` klaim **tidak fillable** — diambil dari sesi login.
+- `private_details`, `ownership_evidence`, `admin_note`, dan berkas bukti **tidak pernah**
+  dikirim ke halaman publik.
 - Satu pengguna hanya boleh punya satu klaim per laporan (unique index).
-- Kategori/lokasi tidak dapat dihapus selama masih dipakai laporan (`restrictOnDelete`).
-- Laporan memakai soft delete agar jejak audit tidak hilang.
+- Satu laporan hanya boleh punya satu klaim disetujui.
+- Moderasi memakai transaksi + `lockForUpdate` + pemeriksaan ulang status.
+- Kategori/lokasi tidak dapat dihapus selama masih dipakai laporan.
 
 ---
 
@@ -48,140 +78,307 @@ Aturan yang dijaga di level model:
 
 | Perangkat | Versi yang dipakai | Keterangan |
 |---|---|---|
-| PHP | 8.5.5 (minimal 8.3) | Ekstensi wajib: `ctype`, `curl`, `dom`, `fileinfo`, `mbstring`, `openssl`, `pdo`, `pdo_mysql`, `tokenizer`, `xml`, `zip` |
-| Composer | 2.9.7 | Manajemen dependensi PHP |
-| Node.js | 26.13.0 | Build aset frontend (Tailwind/Vite) |
+| PHP | 8.5.5 (minimal 8.3) | Ekstensi: `ctype`, `curl`, `dom`, `fileinfo`, `mbstring`, `openssl`, `pdo`, `pdo_mysql`, `tokenizer`, `xml`, `zip` |
+| Composer | 2.9.7 | Dependensi PHP |
+| Node.js | 26.13.0 (minimal 20) | Build aset frontend |
 | npm | 12.2.2 | — |
-| MySQL / MariaDB | 10.4.32 (MariaDB) | Wajib. Database: `uinsi_lost_found` |
+| MySQL / MariaDB | MariaDB 10.4.32 | Database utama |
 | Git | 2.51.1 | Version control |
 
-Framework: **Laravel 13.43** dengan Blade + Tailwind CSS.
+Framework: **Laravel 13** dengan Blade + Tailwind CSS (Vite).
+
+Ekstensi `gd`/`imagick` **tidak wajib**. Metadata EXIF dibersihkan secara manual
+oleh aplikasi saat upload.
 
 ---
 
-## Instalasi
+## Instalasi dari nol
 
-```bash
-# 1. Masuk ke folder project
+Perintah di bawah memakai contoh Windows/PowerShell. Padanan Linux/macOS ada di komentar.
+
+### 1. Clone dan masuk folder
+
+```powershell
+git clone <url-repositori> uinsi-lost-found
 cd uinsi-lost-found
+```
 
-# 2. Buat database (sekali saja)
-#    Bisa lewat phpMyAdmin, atau dari terminal:
-#    mysql -u root -e "CREATE DATABASE uinsi_lost_found CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+### 2. Siapkan database
 
-# 3. Pasang dependensi PHP
+Buat database kosong (sekali saja):
+
+```sql
+CREATE DATABASE uinsi_lost_found
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+```
+
+Bisa lewat phpMyAdmin, atau dari terminal:
+
+```powershell
+& "C:\xampp\mysql\bin\mysql.exe" -h 127.0.0.1 -P 3306 -u root `
+  -e "CREATE DATABASE uinsi_lost_found CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+```
+
+### 3. Pasang dependensi PHP
+
+```powershell
 composer install
+```
 
-# 4. Siapkan file environment
-copy .env.example .env        # Windows
-# cp .env.example .env        # Linux/macOS
+### 4. Siapkan `.env`
 
-# 5. Sesuaikan DB_USERNAME dan DB_PASSWORD di .env dengan MySQL lokal
+```powershell
+Copy-Item .env.example .env      # Linux/macOS: cp .env.example .env
+```
 
-# 6. Buat application key
+Sesuaikan bagian database:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=uinsi_lost_found
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Nilai default cocok untuk XAMPP (root tanpa password). Ganti bila konfigurasi
+MySQL Anda berbeda.
+
+### 5. Buat application key
+
+```powershell
 php artisan key:generate
+```
 
-# 7. Jalankan migration
+### 6. Jalankan migration dan seeder
+
+```powershell
 php artisan migrate
+php artisan db:seed
+```
 
-# 8. Buat tautan folder upload publik (foto laporan)
+Seeder membuat:
+
+- 1 akun admin demo;
+- 2 akun pengguna demo;
+- 7 kategori awal;
+- 8 lokasi kampus awal;
+- 7 laporan fiktif berlabel `[DEMO]`, 3 klaim, 5 notifikasi, dan 3 log audit.
+
+Ingin mulai bersih? Gunakan `php artisan migrate:fresh --seed`.
+**Perintah ini menghapus seluruh data** — jangan dipakai pada database berisi data penting.
+
+### 7. Buat tautan folder upload
+
+```powershell
 php artisan storage:link
+```
 
-# 9. Pasang dan build aset frontend
+Tanpa langkah ini, foto laporan tersimpan tetapi **tidak tampil** di halaman publik
+maupun dashboard.
+
+### 8. Pasang dan build aset frontend
+
+```powershell
 npm install
 npm run build
 ```
 
-> Tanpa `php artisan storage:link`, foto laporan tersimpan tetapi tidak tampil
-> di halaman publik maupun dashboard.
+Untuk pengembangan dengan hot reload, gunakan `npm run dev` (biarkan berjalan)
+dan `php artisan serve` di terminal terpisah.
 
-## Menjalankan aplikasi
+### 9. (Opsional) Isi password akun demo
 
-```bash
+Tambahkan ke `.env` **sebelum** menjalankan seeder agar password konsisten:
+
+```dotenv
+DEMO_ADMIN_PASSWORD="<password-pilihan-anda>"
+DEMO_USER_PASSWORD="<password-pilihan-anda>"
+```
+
+Jika dibiarkan kosong, seeder membuat password acak dan menampilkannya **sekali**
+di terminal. Detail akun: [`docs/AKUN_DEMO.md`](docs/AKUN_DEMO.md).
+
+### Ringkasan perintah
+
+```powershell
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+npm install
+npm run build
 php artisan serve
 ```
 
-Buka <http://127.0.0.1:8000>. Halaman awal Laravel akan tampil jika instalasi berhasil.
+---
 
-Untuk pengembangan frontend dengan hot reload:
+## Menjalankan aplikasi
 
-```bash
-composer run dev
+```powershell
+php artisan serve
 ```
+
+Buka <http://127.0.0.1:8000>.
+
+Alamat penting:
+
+| Halaman | URL |
+|---|---|
+| Beranda | `/` |
+| Daftar laporan publik | `/laporan` |
+| Login | `/login` |
+| Registrasi | `/register` |
+| Dashboard pengguna | `/dashboard` |
+| Klaim saya | `/claims` |
+| Notifikasi | `/notifications` |
+| Area admin | `/admin` |
+
+---
+
+## Data demo dan akun demo
+
+Semua data demo bersifat **fiktif** dan judulnya diberi awalan `[DEMO]`.
+Seeder demo otomatis **dilewati** bila `APP_ENV=production`.
+
+- Akun demo: [`docs/AKUN_DEMO.md`](docs/AKUN_DEMO.md)
+- Skenario presentasi: [`docs/SKENARIO_DEMO.md`](docs/SKENARIO_DEMO.md)
+- Panduan pengguna: [`docs/PANDUAN_PENGGUNA.md`](docs/PANDUAN_PENGGUNA.md)
+- Panduan admin: [`docs/PANDUAN_ADMIN.md`](docs/PANDUAN_ADMIN.md)
+
+Password demo **tidak disimpan di repositori**. Sumbernya hanya `.env` lokal.
+
+---
 
 ## Menjalankan test
 
-```bash
+```powershell
 php artisan test
 ```
 
-## Akun admin demo
+Test memakai SQLite in-memory (lihat `phpunit.xml`), sehingga tidak mengganggu
+database MySQL pengembangan.
 
-Tambahkan variabel berikut ke `.env` (lokal, tidak di-commit):
-
-```dotenv
-DEMO_ADMIN_NAME="Admin Demo Kelompok 2"
-DEMO_ADMIN_EMAIL=admin.demo@example.test
-DEMO_ADMIN_PASSWORD="<password-pilihan-anda>"
-```
-
-Lalu jalankan seeder:
-
-```bash
-php artisan db:seed
-```
-
-Seeder membuat: 1 akun admin, 2 akun pengguna demo, 7 kategori awal, dan 8 lokasi awal.
-Daftar lokasi masih usulan umum dan perlu disesuaikan dengan kondisi kampus (lihat D-03).
-
-Jika `DEMO_ADMIN_PASSWORD` atau `DEMO_USER_PASSWORD` kosong, seeder membuat password acak dan menampilkannya **sekali** di terminal. Jangan memakai password pribadi atau password produksi.
-
-## Peran pengguna
-
-| Peran | Akses |
-|---|---|
-| `user` | Dashboard, profil, dan (pada tahap berikutnya) laporan serta klaim miliknya |
-| `admin` | Semua akses pengguna + area `/admin` |
-
-Peran diperiksa di backend lewat middleware `admin`. Menyembunyikan menu saja tidak dianggap cukup.
+Untuk menjalankan test terhadap MySQL, buat database uji terpisah lalu jalankan
+PHPUnit dengan konfigurasi sementara yang menunjuk ke database tersebut.
+Jangan arahkan test ke database pengembangan.
 
 ---
 
-## Catatan konfigurasi
+## Backup dan restore
 
-- **Database**: **MySQL/MariaDB** dengan database `uinsi_lost_found` (charset `utf8mb4`, collation `utf8mb4_unicode_ci`). Nilai default `.env.example` memakai `root` tanpa password untuk XAMPP; sesuaikan bila berbeda.
-- **Autentikasi**: Laravel Breeze (stack Blade). Verifikasi email **tidak diaktifkan** sesuai keputusan D-02 — rute verifikasi bawaan Breeze ada tetapi tidak memblokir akses.
-- **Test**: memakai SQLite in-memory (lihat `phpunit.xml`), jadi tidak mengganggu database MySQL pengembangan.
-- **Timezone**: `Asia/Makassar` (dapat diubah lewat `APP_TIMEZONE`).
-- **Locale**: `id` untuk antarmuka, `id_ID` untuk data faker.
-- **`.env` tidak masuk Git.** Jangan pernah meng-commit kredensial, password demo, atau kunci aplikasi.
+Panduan lengkap: [`docs/BACKUP_RESTORE.md`](docs/BACKUP_RESTORE.md).
+
+Ringkasnya, yang perlu dicadangkan:
+
+1. **Database** — `mysqldump` ke folder `backups/` (sudah di-`.gitignore`).
+2. **Berkas upload** — `storage/app/public` (foto laporan) dan
+   `storage/app/private` (bukti klaim).
+3. **`.env`** — disimpan terpisah dan aman, tidak di-commit.
+
+Contoh backup database (Windows/XAMPP):
+
+```powershell
+New-Item -ItemType Directory -Force backups | Out-Null
+& "C:\xampp\mysql\bin\mysqldump.exe" `
+  -h 127.0.0.1 -P 3306 -u root --single-transaction --routines --triggers `
+  uinsi_lost_found > "backups\uinsi_lost_found_$(Get-Date -Format yyyyMMdd_HHmmss).sql"
+```
+
+Contoh backup upload:
+
+```powershell
+Compress-Archive -Path storage\app\public, storage\app\private `
+  -DestinationPath "backups\uploads_$(Get-Date -Format yyyyMMdd_HHmmss).zip" -Force
+```
+
+Restore, verifikasi, dan penjadwalan dijelaskan di dokumen tersebut.
 
 ---
 
-## Struktur yang relevan
+## Keamanan dan privasi data
+
+- `.env` tidak masuk Git. Jangan pernah meng-commit kredensial, password demo,
+  application key, atau dump database.
+- Password di-hash dengan bcrypt.
+- Semua input divalidasi di server; otorisasi diperiksa di backend, bukan hanya
+  dengan menyembunyikan menu.
+- Bukti klaim disimpan di disk privat dan disajikan dengan header `nosniff` serta
+  `Content-Disposition` yang sesuai.
+- Foto publik dibersihkan dari metadata EXIF.
+- Log aktivitas admin tidak dapat diubah dari antarmuka.
+- Sebelum mempublikasikan laporan, admin wajib memeriksa agar detail privat tidak
+  masuk ke deskripsi publik.
+
+Temuan audit dan risiko yang masih terbuka: lihat `TAHAP_11_AUDIT_KEAMANAN.md`
+di folder induk proyek.
+
+---
+
+## Struktur proyek
 
 ```text
-app/            Logika aplikasi (controller, model, middleware)
-config/         Konfigurasi
-database/       Migration, seeder, factory
-resources/views Template Blade
-routes/         Definisi route
-tests/          Feature & unit test
+app/
+  Enums/                  Status laporan/klaim, jenis laporan, peran
+  Http/Controllers/       Controller publik, pengguna, dan admin
+  Http/Middleware/        Middleware `admin`
+  Models/                 Model Eloquent + aturan fillable/casts
+  Services/               Pembersihan metadata gambar, dsb.
+database/
+  migrations/             Skema database
+  seeders/                Akun demo, referensi, dan data demo berlabel
+  factories/              Factory untuk test
+docs/                     Panduan pengguna, admin, demo, backup
+resources/
+  views/                  Template Blade
+  css/, js/               Sumber aset Tailwind/Vite
+routes/
+  web.php                 Rute publik, pengguna, dan admin
+  auth.php                Rute autentikasi Breeze
+tests/
+  Feature/, Unit/         Test otomatis
 ```
 
 ---
 
-## Dokumentasi proyek
+## Dokumentasi
 
-Dokumen kerja berada di folder induk (`D:\Lost and Found`):
+### Di dalam repositori (`docs/`)
 
-- `PANDUAN_CODING_BERTAHAP_UINSI_LOST_FOUND.md` — urutan kerja 13 tahap
-- `TAHAP_0_RINGKASAN_KEBUTUHAN.md` — ringkasan kebutuhan dan alur sistem
-- `TAHAP_11_AUDIT_KEAMANAN.md` — matriks uji, temuan, dan risiko Tahap 11
-- `KEPUTUSAN_PROYEK.md` — catatan keputusan proyek
+| Dokumen | Isi |
+|---|---|
+| [`docs/AKUN_DEMO.md`](docs/AKUN_DEMO.md) | Akun demo dan aturan keamanannya |
+| [`docs/PANDUAN_PENGGUNA.md`](docs/PANDUAN_PENGGUNA.md) | Panduan pengguna umum |
+| [`docs/PANDUAN_ADMIN.md`](docs/PANDUAN_ADMIN.md) | Panduan moderator/admin |
+| [`docs/SKENARIO_DEMO.md`](docs/SKENARIO_DEMO.md) | Alur presentasi 10–15 menit |
+| [`docs/BACKUP_RESTORE.md`](docs/BACKUP_RESTORE.md) | Backup dan restore database/upload |
+
+### Di folder induk proyek
+
+- `PANDUAN_CODING_BERTAHAP_UINSI_LOST_FOUND.md` — urutan kerja 13 tahap.
+- `TAHAP_0_RINGKASAN_KEBUTUHAN.md` — kebutuhan, aktor, alur, dan ERD.
+- `TAHAP_11_AUDIT_KEAMANAN.md` — matriks uji, temuan, dan risiko.
+- `TAHAP_11_UAT.md` — skenario UAT.
+- `KEPUTUSAN_PROYEK.md` — catatan keputusan proyek.
+
+---
+
+## Batasan yang diketahui
+
+- Belum dideploy ke produksi; konfigurasi masih untuk pengembangan lokal.
+- Belum ada rate limiting khusus pada pembuatan laporan/klaim.
+- Belum ada header keamanan global (CSP/HSTS) di seluruh halaman.
+- Penghapusan akun belum membersihkan foto yatim secara otomatis.
+- Foto laporan yang di-soft-delete masih tersimpan di disk.
+- Verifikasi email tidak diaktifkan (keputusan D-02).
+- Data lokasi masih usulan umum dan perlu disesuaikan dengan kondisi kampus.
 
 ---
 
 ## Lisensi
 
-Kerangka aplikasi menggunakan [Laravel](https://laravel.com) (lisensi MIT). Kode aplikasi ini dibuat untuk keperluan akademik.
+Kerangka aplikasi menggunakan [Laravel](https://laravel.com) (lisensi MIT).
+Kode aplikasi ini dibuat untuk keperluan akademik.
