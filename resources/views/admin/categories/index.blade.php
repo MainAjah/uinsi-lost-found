@@ -2,28 +2,28 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+                <span class="eyebrow">{{ __('Area admin') }}</span>
+                <h2 class="mt-1 font-display text-2xl tracking-tight text-stone-900">
                     {{ __('Kelola Kategori') }}
                 </h2>
-                <p class="mt-1 text-sm text-gray-500">
+                <p class="mt-1.5 text-sm text-stone-600">
                     {{ __('Kategori nonaktif tidak muncul pada form laporan baru.') }}
                 </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3">
-                <a href="{{ route('admin.categories.create') }}"
-                   class="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-indigo-700">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('admin.categories.create') }}" class="btn btn-primary btn-sm">
                     {{ __('Tambah Kategori') }}
                 </a>
-                <a href="{{ route('admin.dashboard') }}" class="text-sm text-gray-600 underline hover:text-gray-900">
+                <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary btn-sm">
                     {{ __('Dashboard Admin') }}
                 </a>
             </div>
         </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="page-shell py-8 sm:py-10">
+        <div class="mx-auto max-w-5xl space-y-6">
             @php
                 $messages = [
                     'category-created' => __('Kategori berhasil ditambahkan.'),
@@ -33,39 +33,38 @@
             @endphp
 
             @if (session('status') && isset($messages[session('status')]))
-                <div class="rounded-md border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+                <div class="notice notice-success">
                     {{ $messages[session('status')] }}
                 </div>
             @endif
 
             @if ($errors->has('category'))
-                <div class="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+                <div class="notice notice-danger">
                     {{ $errors->first('category') }}
                 </div>
             @endif
 
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <ul class="divide-y divide-gray-100">
+            <div class="card overflow-hidden">
+                <ul class="divide-y divide-stone-100">
                     @forelse ($categories as $category)
-                        <li class="p-6 flex flex-wrap items-center justify-between gap-4">
+                        <li class="flex flex-wrap items-center justify-between gap-4 p-5 transition hover:bg-cream-50/60 sm:p-6">
                             <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-base font-semibold text-gray-900">{{ $category->name }}</span>
-                                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {{ $category->is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600' }}">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-sm font-semibold text-stone-900">{{ $category->name }}</span>
+                                    <span class="badge {{ $category->is_active ? 'bg-sage-100 text-sage-800 ring-1 ring-inset ring-sage-200/70' : 'bg-cream-100 text-stone-600 ring-1 ring-inset ring-stone-200/70' }}">
                                         {{ $category->is_active ? __('Aktif') : __('Nonaktif') }}
                                     </span>
                                 </div>
                                 @if ($category->description)
-                                    <p class="mt-1 text-sm text-gray-500">{{ $category->description }}</p>
+                                    <p class="mt-1 text-sm text-stone-600">{{ $category->description }}</p>
                                 @endif
-                                <p class="mt-1 text-xs text-gray-400">
+                                <p class="mt-1 text-xs text-stone-400">
                                     {{ __(':jumlah laporan terkait', ['jumlah' => $category->item_reports_count]) }}
                                 </p>
                             </div>
 
                             <div class="flex items-center gap-2">
-                                <a href="{{ route('admin.categories.edit', $category) }}"
-                                   class="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">
+                                <a href="{{ route('admin.categories.edit', $category) }}" class="btn btn-secondary btn-sm">
                                     {{ __('Ubah') }}
                                 </a>
 
@@ -73,15 +72,17 @@
                                       onsubmit="return confirm('{{ __('Hapus kategori ini?') }}')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit"
-                                            class="inline-flex items-center rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50">
+                                    <button type="submit" class="btn btn-danger btn-sm">
                                         {{ __('Hapus') }}
                                     </button>
                                 </form>
                             </div>
                         </li>
                     @empty
-                        <li class="p-10 text-center text-sm text-gray-500">{{ __('Belum ada kategori.') }}</li>
+                        <li class="p-12 text-center">
+                            <h3 class="font-display text-lg font-semibold text-stone-900">{{ __('Belum ada kategori') }}</h3>
+                            <p class="mt-2 text-sm text-stone-600">{{ __('Tambahkan kategori pertama untuk mulai mengelompokkan laporan.') }}</p>
+                        </li>
                     @endforelse
                 </ul>
             </div>

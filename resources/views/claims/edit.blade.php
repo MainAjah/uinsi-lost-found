@@ -1,25 +1,28 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ __('Lengkapi Bukti Klaim') }}
-            </h2>
-            <a href="{{ route('claims.show', $claim) }}" class="text-sm text-gray-600 underline hover:text-gray-900">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <span class="eyebrow">{{ __('Verifikasi kepemilikan') }}</span>
+                <h2 class="mt-1 font-display text-2xl tracking-tight text-stone-900">
+                    {{ __('Lengkapi Bukti Klaim') }}
+                </h2>
+            </div>
+            <a href="{{ route('claims.show', $claim) }}" class="btn btn-secondary btn-sm">
                 {{ __('Kembali ke detail klaim') }}
             </a>
         </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="page-shell py-8 sm:py-10">
+        <div class="mx-auto max-w-3xl space-y-6">
             @if ($claim->admin_note)
-                <div class="rounded-md border border-orange-200 bg-orange-50 p-4 text-sm text-orange-900">
+                <div class="notice notice-warning">
                     <p class="font-semibold">{{ __('Permintaan Admin:') }}</p>
                     <p class="mt-1 whitespace-pre-line">{{ $claim->admin_note }}</p>
                 </div>
             @endif
 
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+            <div class="card p-6 sm:p-8">
                 <form method="POST" action="{{ route('claims.update', $claim) }}" enctype="multipart/form-data" class="space-y-6">
                     @csrf
                     @method('PUT')
@@ -27,14 +30,14 @@
                     <div>
                         <x-input-label for="claim_reason" :value="__('Alasan Klaim')" />
                         <textarea id="claim_reason" name="claim_reason" rows="3" required
-                                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('claim_reason', $claim->claim_reason) }}</textarea>
+                                  class="field">{{ old('claim_reason', $claim->claim_reason) }}</textarea>
                         <x-input-error :messages="$errors->get('claim_reason')" class="mt-2" />
                     </div>
 
                     <div>
                         <x-input-label for="ownership_evidence" :value="__('Bukti / Ciri Khusus Kepemilikan')" />
                         <textarea id="ownership_evidence" name="ownership_evidence" rows="4" required
-                                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('ownership_evidence', $claim->ownership_evidence) }}</textarea>
+                                  class="field">{{ old('ownership_evidence', $claim->ownership_evidence) }}</textarea>
                         <x-input-error :messages="$errors->get('ownership_evidence')" class="mt-2" />
                     </div>
 
@@ -42,13 +45,13 @@
                         <x-input-label for="evidence_file" :value="__('Ganti Lampiran Bukti (opsional)')" />
                         <input id="evidence_file" name="evidence_file" type="file"
                                accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
-                               class="mt-1 block w-full text-sm text-gray-700 file:me-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200">
+                               class="block w-full cursor-pointer rounded-xl border border-stone-300 bg-white/80 text-sm text-stone-600 file:me-3 file:rounded-l-xl file:border-0 file:bg-cream-100 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-stone-700 hover:file:bg-cream-200">
                         <x-input-error :messages="$errors->get('evidence_file')" class="mt-2" />
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-3 border-t border-gray-100 pt-6">
+                    <div class="flex flex-wrap items-center gap-3 border-t border-stone-100 pt-6">
                         <x-primary-button>{{ __('Simpan & Kirim Ulang') }}</x-primary-button>
-                        <a href="{{ route('claims.show', $claim) }}" class="text-sm text-gray-600 underline hover:text-gray-900">{{ __('Batal') }}</a>
+                        <a href="{{ route('claims.show', $claim) }}" class="link text-sm">{{ __('Batal') }}</a>
                     </div>
                 </form>
             </div>

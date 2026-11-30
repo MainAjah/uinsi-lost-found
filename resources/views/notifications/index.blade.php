@@ -2,10 +2,11 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+                <span class="eyebrow">{{ __('Kotak masuk') }}</span>
+                <h2 class="mt-1 font-display text-2xl tracking-tight text-stone-900">
                     {{ __('Notifikasi') }}
                 </h2>
-                <p class="mt-1 text-sm text-gray-500">
+                <p class="mt-1.5 text-sm text-stone-600">
                     {{ __(':jumlah belum dibaca', ['jumlah' => $unreadCount]) }}
                 </p>
             </div>
@@ -13,8 +14,7 @@
             @if ($unreadCount > 0)
                 <form method="POST" action="{{ route('notifications.read-all') }}">
                     @csrf
-                    <button type="submit"
-                            class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gray-700 hover:bg-gray-50">
+                    <button type="submit" class="btn btn-secondary btn-sm">
                         {{ __('Tandai Semua Dibaca') }}
                     </button>
                 </form>
@@ -22,29 +22,34 @@
         </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="page-shell py-8 sm:py-10">
+        <div class="mx-auto max-w-4xl space-y-6">
             @if ($notifications->isEmpty())
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-10 text-center">
-                    <h3 class="text-base font-medium text-gray-900">{{ __('Belum ada notifikasi') }}</h3>
-                    <p class="mt-2 text-sm text-gray-500">
+                <div class="card p-12 text-center">
+                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-cream-100 text-clay-400">
+                        <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                        </svg>
+                    </span>
+                    <h3 class="mt-4 font-display text-lg font-semibold text-stone-900">{{ __('Belum ada notifikasi') }}</h3>
+                    <p class="mx-auto mt-2 max-w-sm text-sm text-stone-600">
                         {{ __('Pembaruan status laporan dan klaim akan muncul di sini.') }}
                     </p>
                 </div>
             @else
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <ul class="divide-y divide-gray-100">
+                <div class="card overflow-hidden">
+                    <ul class="divide-y divide-stone-100">
                         @foreach ($notifications as $notification)
-                            <li class="p-5 flex flex-wrap items-start justify-between gap-4 {{ $notification->read_at === null ? 'bg-indigo-50/50' : '' }}">
+                            <li class="flex flex-wrap items-start justify-between gap-4 p-5 {{ $notification->read_at === null ? 'bg-clay-50/50' : '' }}">
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center gap-2">
                                         @if ($notification->read_at === null)
-                                            <span class="inline-block h-2 w-2 rounded-full bg-indigo-600"></span>
+                                            <span class="inline-block h-2 w-2 rounded-full bg-clay-600"></span>
                                         @endif
-                                        <h3 class="text-sm font-semibold text-gray-900">{{ $notification->title }}</h3>
+                                        <h3 class="text-sm font-semibold text-stone-900">{{ $notification->title }}</h3>
                                     </div>
-                                    <p class="mt-1 text-sm text-gray-700">{{ $notification->body }}</p>
-                                    <p class="mt-1 text-xs text-gray-400">
+                                    <p class="mt-1 text-sm leading-relaxed text-stone-700">{{ $notification->body }}</p>
+                                    <p class="mt-1.5 text-xs text-stone-400">
                                         {{ $notification->created_at->translatedFormat('d M Y H:i') }}
                                     </p>
                                 </div>
@@ -52,13 +57,12 @@
                                 @if ($notification->read_at === null)
                                     <form method="POST" action="{{ route('notifications.read', $notification) }}">
                                         @csrf
-                                        <button type="submit"
-                                                class="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">
+                                        <button type="submit" class="btn btn-secondary btn-sm">
                                             {{ __('Tandai Dibaca') }}
                                         </button>
                                     </form>
                                 @else
-                                    <span class="text-xs text-gray-400">{{ __('Dibaca') }}</span>
+                                    <span class="text-xs text-stone-400">{{ __('Dibaca') }}</span>
                                 @endif
                             </li>
                         @endforeach
