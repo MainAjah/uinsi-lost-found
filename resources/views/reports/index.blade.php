@@ -51,7 +51,7 @@
                 </p>
                 <div class="mt-6 flex flex-wrap justify-center gap-2.5">
                     <a href="{{ route('reports.create', ['type' => 'lost']) }}" class="btn btn-primary btn-sm">
-                        {{ __('Barang Hilang') }}
+                        {{ __('Kehilangan Barang') }}
                     </a>
                     <a href="{{ route('reports.create', ['type' => 'found']) }}" class="btn btn-secondary btn-sm">
                         {{ __('Barang Ditemukan') }}

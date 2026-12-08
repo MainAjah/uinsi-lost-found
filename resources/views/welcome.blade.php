@@ -23,7 +23,7 @@
                         {{ __('Cari barang yang hilang atau temuan di lingkungan kampus UINSI. Semua laporan melalui tinjauan admin dan data sensitif pelapor dijaga tetap privat.') }}
                     </p>
 
-                    <form method="GET" action="{{ route('public.reports.index') }}" class="mt-8">
+                    <form method="GET" action="{{ route('home') }}#laporan-terbaru" class="mt-8">
                         <div class="relative">
                             <svg class="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
@@ -39,8 +39,8 @@
                     </form>
 
                     <div class="mt-5 flex flex-wrap items-center gap-2.5">
-                        <a href="{{ route('public.reports.index') }}" class="btn btn-secondary btn-sm">
-                            {{ __('Jelajahi semua laporan') }}
+                        <a href="#laporan-terbaru" class="btn btn-secondary btn-sm">
+                            {{ __('Jelajahi laporan') }}
                         </a>
                         @auth
                             <a href="{{ route('reports.create', ['type' => 'lost']) }}" class="btn btn-dark btn-sm">
@@ -127,7 +127,7 @@
                 </span>
                 <h2 class="mt-4 text-sm font-semibold text-stone-900">{{ __('Cari dengan tenang') }}</h2>
                 <p class="mt-1.5 text-sm leading-relaxed text-stone-600">
-                    {{ __('Filter berdasarkan jenis, kategori, lokasi, dan rentang tanggal kejadian.') }}
+                    {{ __('Filter berdasarkan jenis, lokasi, dan tanggal kejadian.') }}
                 </p>
             </div>
 
@@ -157,37 +157,112 @@
         </div>
     </section>
 
-    <section class="page-shell py-16 sm:py-20">
+    <section id="laporan-terbaru" class="page-shell py-16 sm:py-20">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <span class="eyebrow">{{ __('Papan temuan') }}</span>
                 <h2 class="section-heading mt-2">{{ __('Laporan terbaru') }}</h2>
                 <p class="mt-2 text-sm text-stone-600">{{ __('Laporan yang telah disetujui admin untuk ditampilkan ke publik.') }}</p>
             </div>
-            <a href="{{ route('public.reports.index') }}" class="link inline-flex items-center gap-1.5 text-sm">
-                {{ __('Lihat semua') }}
-                <span aria-hidden="true">→</span>
-            </a>
         </div>
 
+        @php($hasActiveFilters = collect($filters)->filter()->isNotEmpty())
+        <form method="GET" action="{{ route('home') }}#laporan-terbaru"
+              class="mt-5 rounded-2xl border border-stone-200/70 bg-white/80 p-3 shadow-sm">
+            <div class="mb-2 flex items-center gap-1.5 text-xs font-semibold text-stone-700">
+                <svg class="h-3.5 w-3.5 text-clay-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" />
+                </svg>
+                {{ __('Saring laporan') }}
+            </div>
+            <div class="grid items-end gap-2 sm:grid-cols-3 lg:grid-cols-5">
+                <div>
+                    <label for="home_q" class="block text-[11px] font-medium text-stone-500">{{ __('Kata Kunci') }}</label>
+                    <input id="home_q" name="q" type="text" value="{{ $filters['q'] ?? '' }}"
+                           placeholder="{{ __('Barang / lokasi') }}"
+                           class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-800 focus:border-clay-400 focus:outline-none focus:ring-1 focus:ring-clay-400" />
+                </div>
+
+                <div>
+                    <label for="home_type" class="block text-[11px] font-medium text-stone-500">{{ __('Jenis') }}</label>
+                    <select id="home_type" name="type"
+                            class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-800 focus:border-clay-400 focus:outline-none focus:ring-1 focus:ring-clay-400">
+                        <option value="">{{ __('Semua') }}</option>
+                        @foreach (\App\Enums\ReportType::cases() as $type)
+                            <option value="{{ $type->value }}" @selected(($filters['type'] ?? '') === $type->value)>
+                                {{ $type->label() }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label for="home_location" class="block text-[11px] font-medium text-stone-500">{{ __('Lokasi') }}</label>
+                    <select id="home_location" name="location_id"
+                            class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-800 focus:border-clay-400 focus:outline-none focus:ring-1 focus:ring-clay-400">
+                        <option value="">{{ __('Semua') }}</option>
+                        @foreach ($locations as $location)
+                            <option value="{{ $location->id }}" @selected((string) ($filters['location_id'] ?? '') === (string) $location->id)>
+                                {{ $location->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label for="home_date" class="block text-[11px] font-medium text-stone-500">{{ __('Tgl') }}</label>
+                    <input id="home_date" name="date" type="date" value="{{ $filters['date'] ?? '' }}"
+                           class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-2 py-1.5 text-xs text-stone-800 focus:border-clay-400 focus:outline-none focus:ring-1 focus:ring-clay-400" />
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm w-full justify-center">
+                        {{ __('Saring') }}
+                    </button>
+                    @if ($hasActiveFilters)
+                        <a href="{{ route('home') }}#laporan-terbaru"
+                           class="shrink-0 text-xs font-semibold text-stone-500 hover:text-clay-700">
+                            {{ __('Reset') }}
+                        </a>
+                    @endif
+                </div>
+            </div>
+        </form>
+
         @if ($latestReports->isEmpty())
-            <div class="card mt-8 p-12 text-center">
+            <div class="card mt-6 p-12 text-center">
                 <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-cream-100 text-clay-400">
                     <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
                     </svg>
                 </span>
-                <h3 class="mt-4 font-display text-lg font-semibold text-stone-900">{{ __('Belum ada laporan publik') }}</h3>
+                <h3 class="mt-4 font-display text-lg font-semibold text-stone-900">
+                    {{ $hasActiveFilters ? __('Tidak ada laporan yang cocok') : __('Belum ada laporan publik') }}
+                </h3>
                 <p class="mx-auto mt-2 max-w-sm text-sm text-stone-600">
-                    {{ __('Laporan yang telah diverifikasi admin akan muncul di sini.') }}
+                    {{ $hasActiveFilters ? __('Coba ubah kata kunci atau reset filter pencarian Anda.') : __('Laporan yang telah diverifikasi admin akan muncul di sini.') }}
                 </p>
             </div>
         @else
-            <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <p class="mt-4 text-xs text-stone-500">
+                {{ __('Menampilkan :dari–:sampai dari :total laporan', [
+                    'dari' => $latestReports->firstItem(),
+                    'sampai' => $latestReports->lastItem(),
+                    'total' => $latestReports->total(),
+                ]) }}
+            </p>
+
+            <div class="mt-3 grid gap-3">
                 @foreach ($latestReports as $report)
                     <x-public-report-card :report="$report" />
                 @endforeach
             </div>
+
+            @if ($latestReports->hasPages())
+                <div class="mt-8">
+                    {{ $latestReports->links() }}
+                </div>
+            @endif
         @endif
     </section>
 

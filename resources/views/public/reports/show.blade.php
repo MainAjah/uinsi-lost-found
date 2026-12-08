@@ -1,9 +1,9 @@
 <x-public-layout>
     <div class="page-shell py-10 sm:py-14">
         <div class="mx-auto max-w-4xl space-y-6">
-            <a href="{{ route('public.reports.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 transition hover:text-clay-800">
+            <a href="{{ route('home') }}#laporan-terbaru" class="inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 transition hover:text-clay-800">
                 <span aria-hidden="true">←</span>
-                {{ __('Kembali ke daftar laporan') }}
+                {{ __('Kembali ke laporan terbaru') }}
             </a>
 
             <article class="card overflow-hidden">

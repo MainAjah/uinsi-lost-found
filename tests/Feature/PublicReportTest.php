@@ -39,7 +39,7 @@ class PublicReportTest extends TestCase
         $rejected = ItemReport::factory()->rejected()->create(['title' => 'Rahasia Ditolak']);
         $closed = ItemReport::factory()->create(['title' => 'Rahasia Ditutup', 'status' => ReportStatus::Closed]);
 
-        $this->get(route('public.reports.index'))
+        $this->get(route('home'))
             ->assertOk()
             ->assertDontSee($pending->title)
             ->assertDontSee($rejected->title)
@@ -64,7 +64,7 @@ class PublicReportTest extends TestCase
             'rejection_reason' => 'CATATAN-ADMIN-INTERNAL',
         ]);
 
-        $this->get(route('public.reports.index'))
+        $this->get(route('home'))
             ->assertOk()
             ->assertSee($report->title)
             ->assertDontSee('SERIAL-RAHASIA-9988')
@@ -105,20 +105,19 @@ class PublicReportTest extends TestCase
         ]);
 
         // Filter kombinasi
-        $this->get(route('public.reports.index', [
+        $this->get(route('home', [
             'q' => 'Powerbank',
             'type' => ReportType::Found->value,
             'category_id' => $elektronik->id,
             'location_id' => $perpustakaan->id,
-            'date_from' => '2026-11-19',
-            'date_to' => '2026-11-21',
+            'date' => '2026-11-20',
         ]))
             ->assertOk()
             ->assertSee($match->title)
             ->assertDontSee($other->title);
 
         // Pencarian tidak boleh mencocokkan private_details
-        $this->get(route('public.reports.index', ['q' => 'KODE-PRIVAT-XYZ']))
+        $this->get(route('home', ['q' => 'KODE-PRIVAT-XYZ']))
             ->assertOk()
             ->assertDontSee($match->title)
             ->assertSee('Tidak ada laporan yang cocok');
@@ -132,19 +131,19 @@ class PublicReportTest extends TestCase
         $wildcardLookalike = ItemReport::factory()->published()->create(['title' => 'Kode AXB']);
 
         // "%" harus dicari sebagai karakter biasa, bukan "tampilkan semua".
-        $this->get(route('public.reports.index', ['q' => '50%']))
+        $this->get(route('home', ['q' => '50%']))
             ->assertOk()
             ->assertSee($withPercent->title)
             ->assertDontSee($plain->title);
 
-        $this->get(route('public.reports.index', ['q' => '%']))
+        $this->get(route('home', ['q' => '%']))
             ->assertOk()
             ->assertSee($withPercent->title)
             ->assertDontSee($plain->title)
             ->assertDontSee($wildcardLookalike->title);
 
         // "_" tidak boleh cocok dengan karakter sembarang.
-        $this->get(route('public.reports.index', ['q' => 'A_B']))
+        $this->get(route('home', ['q' => 'A_B']))
             ->assertOk()
             ->assertSee($withUnderscore->title)
             ->assertDontSee($wildcardLookalike->title);
@@ -154,18 +153,34 @@ class PublicReportTest extends TestCase
     {
         ItemReport::factory()->published()->count(15)->create();
 
-        $page1 = $this->get(route('public.reports.index'));
+        $page1 = $this->get(route('home'));
         $page1->assertOk();
-        $this->assertCount(12, $page1->viewData('reports'));
+        $this->assertCount(9, $page1->viewData('latestReports'));
 
-        $page2 = $this->get(route('public.reports.index', ['page' => 2]));
+        $page2 = $this->get(route('home', ['page' => 2]));
         $page2->assertOk();
-        $this->assertCount(3, $page2->viewData('reports'));
+        $this->assertCount(6, $page2->viewData('latestReports'));
 
-        $this->get(route('public.reports.index', [
+        $this->get(route('home', [
             'type' => 'invalid-type',
-            'date_from' => '2026-11-20',
-            'date_to' => '2026-11-10',
-        ]))->assertSessionHasErrors(['type', 'date_to']);
+            'date' => 'bukan-tanggal',
+        ]))->assertSessionHasErrors(['type', 'date']);
+    }
+
+    public function test_old_report_list_url_redirects_to_home_with_filters(): void
+    {
+        $this->get('/laporan?type=lost')
+            ->assertRedirect(route('home', ['type' => 'lost']).'#laporan-terbaru');
+    }
+
+    public function test_home_page_can_filter_latest_reports_directly(): void
+    {
+        $lost = ItemReport::factory()->published()->lost()->create(['title' => 'Jaket Hitam Hilang']);
+        $found = ItemReport::factory()->published()->found()->create(['title' => 'Helm Putih Ditemukan']);
+
+        $this->get(route('home', ['type' => ReportType::Lost->value, 'q' => 'Jaket']))
+            ->assertOk()
+            ->assertSee($lost->title)
+            ->assertDontSee($found->title);
     }
 }

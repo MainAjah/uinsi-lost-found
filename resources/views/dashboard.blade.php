@@ -46,7 +46,7 @@
             </div>
         </div>
 
-        <div class="grid gap-4 md:grid-cols-3">
+        <div class="grid gap-4 md:grid-cols-2">
             <a href="{{ route('reports.index') }}" class="card group p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
                 <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-clay-100 text-clay-700">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
@@ -55,19 +55,6 @@
                 </span>
                 <h3 class="mt-4 text-sm font-semibold text-stone-900">{{ __('Laporan Saya') }}</h3>
                 <p class="mt-1.5 text-sm leading-relaxed text-stone-600">{{ __('Pantau status review dan kelola laporan yang Anda buat.') }}</p>
-                <span class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-clay-700 transition group-hover:gap-2">
-                    {{ __('Buka') }} <span aria-hidden="true">→</span>
-                </span>
-            </a>
-
-            <a href="{{ route('claims.index') }}" class="card group p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
-                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sage-100 text-sage-700">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </span>
-                <h3 class="mt-4 text-sm font-semibold text-stone-900">{{ __('Klaim Saya') }}</h3>
-                <p class="mt-1.5 text-sm leading-relaxed text-stone-600">{{ __('Lihat progres klaim kepemilikan barang temuan.') }}</p>
                 <span class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-clay-700 transition group-hover:gap-2">
                     {{ __('Buka') }} <span aria-hidden="true">→</span>
                 </span>

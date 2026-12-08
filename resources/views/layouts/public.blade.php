@@ -34,10 +34,6 @@
                                class="rounded-full px-3.5 py-2 transition {{ request()->routeIs('home') ? 'bg-white text-clay-800 shadow-sm ring-1 ring-stone-200/70' : 'text-stone-600 hover:bg-white/70 hover:text-stone-900' }}">
                                 {{ __('Beranda') }}
                             </a>
-                            <a href="{{ route('public.reports.index') }}"
-                               class="rounded-full px-3.5 py-2 transition {{ request()->routeIs('public.reports.*') ? 'bg-white text-clay-800 shadow-sm ring-1 ring-stone-200/70' : 'text-stone-600 hover:bg-white/70 hover:text-stone-900' }}">
-                                {{ __('Daftar Laporan') }}
-                            </a>
                         </nav>
 
                         <div class="hidden items-center gap-2 text-sm sm:flex">
@@ -74,7 +70,6 @@
                 <div x-show="open" x-cloak x-transition.origin.top class="border-t border-stone-200/70 bg-cream-50 sm:hidden">
                     <div class="page-shell space-y-1 py-4 text-sm">
                         <a href="{{ route('home') }}" class="block rounded-xl px-3 py-2.5 font-medium text-stone-700 hover:bg-white">{{ __('Beranda') }}</a>
-                        <a href="{{ route('public.reports.index') }}" class="block rounded-xl px-3 py-2.5 font-medium text-stone-700 hover:bg-white">{{ __('Daftar Laporan') }}</a>
                         @auth
                             <a href="{{ route('reports.index') }}" class="block rounded-xl px-3 py-2.5 font-medium text-stone-700 hover:bg-white">{{ __('Laporan Saya') }}</a>
                             <a href="{{ route('dashboard') }}" class="mt-2 flex items-center justify-center rounded-full bg-clay-600 px-4 py-2.5 font-semibold text-white">{{ __('Dashboard') }}</a>
@@ -111,9 +106,9 @@
                             <h3 class="text-xs font-semibold uppercase tracking-[0.18em] text-stone-500">{{ __('Jelajahi') }}</h3>
                             <ul class="mt-4 space-y-2.5 text-sm text-stone-600">
                                 <li><a href="{{ route('home') }}" class="transition hover:text-clay-700">{{ __('Beranda') }}</a></li>
-                                <li><a href="{{ route('public.reports.index') }}" class="transition hover:text-clay-700">{{ __('Daftar Laporan') }}</a></li>
-                                <li><a href="{{ route('public.reports.index', ['type' => 'lost']) }}" class="transition hover:text-clay-700">{{ __('Barang Hilang') }}</a></li>
-                                <li><a href="{{ route('public.reports.index', ['type' => 'found']) }}" class="transition hover:text-clay-700">{{ __('Barang Ditemukan') }}</a></li>
+                                <li><a href="{{ route('home') }}#laporan-terbaru" class="transition hover:text-clay-700">{{ __('Laporan Terbaru') }}</a></li>
+                                <li><a href="{{ route('home', ['type' => 'lost']) }}#laporan-terbaru" class="transition hover:text-clay-700">{{ __('Kehilangan Barang') }}</a></li>
+                                <li><a href="{{ route('home', ['type' => 'found']) }}#laporan-terbaru" class="transition hover:text-clay-700">{{ __('Barang Ditemukan') }}</a></li>
                             </ul>
                         </div>
 

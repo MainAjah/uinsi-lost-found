@@ -10,7 +10,7 @@ enum ReportType: string
     public function label(): string
     {
         return match ($this) {
-            self::Lost => 'Barang Hilang',
+            self::Lost => 'Kehilangan Barang',
             self::Found => 'Barang Ditemukan',
         };
     }

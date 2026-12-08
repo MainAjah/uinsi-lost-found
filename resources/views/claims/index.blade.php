@@ -11,7 +11,7 @@
                 </p>
             </div>
 
-            <a href="{{ route('public.reports.index', ['type' => 'found']) }}" class="btn btn-secondary btn-sm">
+            <a href="{{ route('home', ['type' => 'found']) }}#laporan-terbaru" class="btn btn-secondary btn-sm">
                 {{ __('Cari Barang Temuan') }}
             </a>
         </div>
@@ -30,7 +30,7 @@
                     {{ __('Anda belum mengajukan klaim untuk barang temuan apa pun.') }}
                 </p>
                 <div class="mt-6">
-                    <a href="{{ route('public.reports.index', ['type' => 'found']) }}" class="btn btn-primary btn-sm">
+                    <a href="{{ route('home', ['type' => 'found']) }}#laporan-terbaru" class="btn btn-primary btn-sm">
                         {{ __('Lihat Barang Temuan') }}
                     </a>
                 </div>

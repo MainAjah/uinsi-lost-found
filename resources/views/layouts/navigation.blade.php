@@ -1,3 +1,4 @@
+@php($unreadNotifications = Auth::user()->notifications()->unread()->count())
 <nav x-data="{ open: false }" class="sticky top-0 z-40 border-b border-stone-200/70 bg-cream-100/85 backdrop-blur-md">
     <div class="page-shell">
         <div class="flex h-[4.5rem] items-center justify-between gap-4">
@@ -13,30 +14,12 @@
                 </a>
 
                 <div class="hidden items-center gap-1 lg:flex">
-                    <x-nav-link :href="route('public.reports.index')" :active="request()->routeIs('public.reports.*')">
-                        {{ __('Daftar Laporan') }}
-                    </x-nav-link>
-
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
 
                     <x-nav-link :href="route('reports.index')" :active="request()->routeIs('reports.*')">
                         {{ __('Laporan Saya') }}
-                    </x-nav-link>
-
-                    <x-nav-link :href="route('claims.index')" :active="request()->routeIs('claims.*')">
-                        {{ __('Klaim Saya') }}
-                    </x-nav-link>
-
-                    @php($unreadNotifications = Auth::user()->notifications()->unread()->count())
-                    <x-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')">
-                        {{ __('Notifikasi') }}
-                        @if ($unreadNotifications > 0)
-                            <span class="ms-1 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-clay-600 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
-                                {{ $unreadNotifications }}
-                            </span>
-                        @endif
                     </x-nav-link>
 
                     @if (Auth::user()->isAdmin())
@@ -47,7 +30,21 @@
                 </div>
             </div>
 
-            <div class="hidden shrink-0 items-center gap-3 lg:flex">
+            <div class="hidden shrink-0 items-center gap-2 lg:flex">
+                <a href="{{ route('notifications.index') }}"
+                   class="relative inline-flex h-10 w-10 items-center justify-center rounded-full transition {{ request()->routeIs('notifications.*') ? 'bg-white text-clay-700 shadow-sm ring-1 ring-stone-200/70' : 'text-stone-600 hover:bg-white/70 hover:text-stone-900' }}"
+                   aria-label="{{ __('Notifikasi') }}{{ $unreadNotifications > 0 ? ' ('.$unreadNotifications.' '.__('belum dibaca').')' : '' }}"
+                   title="{{ __('Notifikasi') }}">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                    </svg>
+                    @if ($unreadNotifications > 0)
+                        <span class="absolute -right-0.5 -top-0.5 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-clay-600 px-1 py-0.5 text-[10px] font-semibold leading-none text-white ring-2 ring-cream-100">
+                            {{ $unreadNotifications > 9 ? '9+' : $unreadNotifications }}
+                        </span>
+                    @endif
+                </a>
+
                 <x-dropdown align="right" width="52">
                     <x-slot name="trigger">
                         <button class="flex items-center gap-2 rounded-full border border-stone-200 bg-white/70 py-1.5 pe-3 ps-1.5 text-sm font-medium text-stone-700 transition hover:border-stone-300 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-clay-400">
@@ -84,7 +81,21 @@
                 </x-dropdown>
             </div>
 
-            <div class="-me-2 flex items-center lg:hidden">
+            <div class="-me-2 flex items-center gap-1 lg:hidden">
+                <a href="{{ route('notifications.index') }}"
+                   class="relative inline-flex h-10 w-10 items-center justify-center rounded-full transition {{ request()->routeIs('notifications.*') ? 'bg-white text-clay-700 shadow-sm ring-1 ring-stone-200/70' : 'text-stone-600 hover:bg-white/70 hover:text-stone-900' }}"
+                   aria-label="{{ __('Notifikasi') }}{{ $unreadNotifications > 0 ? ' ('.$unreadNotifications.' '.__('belum dibaca').')' : '' }}"
+                   title="{{ __('Notifikasi') }}">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                    </svg>
+                    @if ($unreadNotifications > 0)
+                        <span class="absolute -right-0.5 -top-0.5 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-clay-600 px-1 py-0.5 text-[10px] font-semibold leading-none text-white ring-2 ring-cream-100">
+                            {{ $unreadNotifications > 9 ? '9+' : $unreadNotifications }}
+                        </span>
+                    @endif
+                </a>
+
                 <button @click="open = ! open" class="inline-flex items-center justify-center rounded-full p-2 text-stone-600 transition hover:bg-white hover:text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-clay-400">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M4 12h16M4 17h16" />
@@ -97,24 +108,12 @@
 
     <div x-show="open" x-cloak x-transition.origin.top class="border-t border-stone-200/70 bg-cream-50 lg:hidden">
         <div class="space-y-1 px-4 py-4">
-            <x-responsive-nav-link :href="route('public.reports.index')" :active="request()->routeIs('public.reports.*')">
-                {{ __('Daftar Laporan') }}
-            </x-responsive-nav-link>
-
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
 
             <x-responsive-nav-link :href="route('reports.index')" :active="request()->routeIs('reports.*')">
                 {{ __('Laporan Saya') }}
-            </x-responsive-nav-link>
-
-            <x-responsive-nav-link :href="route('claims.index')" :active="request()->routeIs('claims.*')">
-                {{ __('Klaim Saya') }}
-            </x-responsive-nav-link>
-
-            <x-responsive-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')">
-                {{ __('Notifikasi') }}
             </x-responsive-nav-link>
 
             @if (Auth::user()->isAdmin())

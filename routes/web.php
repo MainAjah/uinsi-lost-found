@@ -9,10 +9,12 @@ use App\Http\Controllers\ItemReportController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicReportController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicReportController::class, 'home'])->name('home');
-Route::get('/laporan', [PublicReportController::class, 'index'])->name('public.reports.index');
+// Halaman daftar laporan sudah digabung ke beranda; tautan lama diarahkan ke sana.
+Route::get('/laporan', fn (Request $request) => redirect()->to(route('home', $request->query()).'#laporan-terbaru'));
 Route::get('/laporan/{report}', [PublicReportController::class, 'show'])->name('public.reports.show');
 
 Route::get('/dashboard', function () {

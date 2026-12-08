@@ -4,30 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Enums\ReportStatus;
 use App\Http\Requests\PublicReportFilterRequest;
-use App\Models\Category;
 use App\Models\ItemReport;
 use App\Models\Location;
 use App\Support\ReportMatchService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
 class PublicReportController extends Controller
 {
-    public function home(): View
-    {
-        $latestReports = ItemReport::query()
-            ->publiclyVisible()
-            ->with(['category', 'location'])
-            ->latest('incident_date')
-            ->latest('id')
-            ->limit(6)
-            ->get();
-
-        return view('welcome', [
-            'latestReports' => $latestReports,
-        ]);
-    }
-
-    public function index(PublicReportFilterRequest $request): View
+    public function home(PublicReportFilterRequest $request): View
     {
         $filters = $request->validated();
 
@@ -35,6 +20,30 @@ class PublicReportController extends Controller
             ->publiclyVisible()
             ->with(['category', 'location']);
 
+        $this->applyFilters($query, $filters);
+
+        $latestReports = $query
+            ->latest('incident_date')
+            ->latest('id')
+            ->paginate(9)
+            ->withQueryString()
+            ->fragment('laporan-terbaru');
+
+        return view('welcome', [
+            'latestReports' => $latestReports,
+            'filters' => $filters,
+            'locations' => Location::query()->where('is_active', true)->orderBy('name')->get(),
+        ]);
+    }
+
+    /**
+     * Terapkan pencarian kata kunci dan filter publik tanpa menyentuh field privat.
+     *
+     * @param  Builder<ItemReport>  $query
+     * @param  array<string, mixed>  $filters
+     */
+    private function applyFilters(Builder $query, array $filters): void
+    {
         if (! empty($filters['q'])) {
             // `%` dan `_` adalah wildcard SQL. Escape agar pengguna yang
             // mencari teks "50%" tidak berubah menjadi "tampilkan semua".
@@ -62,26 +71,9 @@ class PublicReportController extends Controller
             $query->where('location_id', (int) $filters['location_id']);
         }
 
-        if (! empty($filters['date_from'])) {
-            $query->whereDate('incident_date', '>=', $filters['date_from']);
+        if (! empty($filters['date'])) {
+            $query->whereDate('incident_date', $filters['date']);
         }
-
-        if (! empty($filters['date_to'])) {
-            $query->whereDate('incident_date', '<=', $filters['date_to']);
-        }
-
-        $reports = $query
-            ->latest('incident_date')
-            ->latest('id')
-            ->paginate(12)
-            ->withQueryString();
-
-        return view('public.reports.index', [
-            'reports' => $reports,
-            'filters' => $filters,
-            'categories' => Category::query()->where('is_active', true)->orderBy('name')->get(),
-            'locations' => Location::query()->where('is_active', true)->orderBy('name')->get(),
-        ]);
     }
 
     public function show(ItemReport $report, ReportMatchService $matcher): View
