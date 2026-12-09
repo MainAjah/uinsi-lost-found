@@ -37,6 +37,10 @@
                             </span>
                         @endif
                     </a>
+                    <a href="{{ route('admin.history') }}"
+                       class="rounded-full px-3.5 py-2 transition {{ request()->routeIs('admin.history') ? 'bg-white text-clay-800 shadow-sm ring-1 ring-stone-200/70' : 'text-stone-600 hover:bg-white/70 hover:text-stone-900' }}">
+                        {{ __('Riwayat') }}
+                    </a>
                 @else
                     <x-dropdown align="left" width="52" contentClasses="py-1.5 bg-white">
                         <x-slot name="trigger">
@@ -130,6 +134,7 @@
                         </span>
                     @endif
                 </a>
+                <a href="{{ route('admin.history') }}" class="block rounded-xl px-3 py-2.5 font-medium text-stone-700 hover:bg-white">{{ __('Riwayat') }}</a>
             @else
                 <p class="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-400">{{ __('Laporan') }}</p>
                 <a href="{{ route('reports.index') }}" class="block rounded-xl px-3 py-2.5 font-medium text-stone-700 hover:bg-white">{{ __('Barang saya') }}</a>

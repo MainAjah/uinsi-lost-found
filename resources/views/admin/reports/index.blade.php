@@ -6,14 +6,12 @@
                 'report-deleted' => __('Barang berhasil dihapus dari daftar.'),
                 'report-approved' => __('Laporan disetujui dan sekarang berstatus Dipublikasikan.'),
                 'report-rejected' => __('Laporan ditolak dengan alasan yang telah dicatat.'),
-                'report-returned' => __('Serah terima barang berhasil dikonfirmasi.'),
             ];
 
             $tabs = [
                 'all' => __('Semua'),
                 'pending_review' => __('Menunggu Review'),
                 'published' => __('Dipublikasikan'),
-                'returned' => __('Dikembalikan'),
                 'rejected' => __('Ditolak'),
             ];
         @endphp

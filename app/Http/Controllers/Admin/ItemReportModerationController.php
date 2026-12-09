@@ -25,7 +25,6 @@ class ItemReportModerationController extends Controller
             'all',
             ReportStatus::PendingReview->value,
             ReportStatus::Published->value,
-            ReportStatus::Returned->value,
             ReportStatus::Rejected->value,
         ];
 
@@ -37,17 +36,19 @@ class ItemReportModerationController extends Controller
             ->with(['user', 'category', 'location'])
             ->latest();
 
-        if ($statusFilter !== 'all') {
+        if ($statusFilter === 'all') {
+            // Barang yang sudah dikembalikan dipindah ke halaman Riwayat.
+            $query->where('status', '!=', ReportStatus::Returned->value);
+        } else {
             $query->where('status', $statusFilter);
         }
 
         $reports = $query->paginate(15)->withQueryString();
 
         $counts = [
-            'all' => ItemReport::count(),
+            'all' => ItemReport::where('status', '!=', ReportStatus::Returned->value)->count(),
             'pending_review' => ItemReport::where('status', ReportStatus::PendingReview->value)->count(),
             'published' => ItemReport::where('status', ReportStatus::Published->value)->count(),
-            'returned' => ItemReport::where('status', ReportStatus::Returned->value)->count(),
             'rejected' => ItemReport::where('status', ReportStatus::Rejected->value)->count(),
         ];
 
@@ -55,6 +56,19 @@ class ItemReportModerationController extends Controller
             'reports' => $reports,
             'statusFilter' => $statusFilter,
             'counts' => $counts,
+        ]);
+    }
+
+    public function history(): View
+    {
+        $reports = ItemReport::query()
+            ->with(['user', 'category', 'location'])
+            ->where('status', ReportStatus::Returned->value)
+            ->latest('updated_at')
+            ->paginate(15);
+
+        return view('admin.reports.history', [
+            'reports' => $reports,
         ]);
     }
 
@@ -176,7 +190,7 @@ class ItemReportModerationController extends Controller
         });
 
         return redirect()
-            ->route('admin.reports.index', ['status' => ReportStatus::Returned->value])
+            ->route('admin.history')
             ->with('status', 'report-returned');
     }
 

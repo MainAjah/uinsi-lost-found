@@ -1,4 +1,4 @@
-<?php
+]<?php
 
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -47,6 +47,8 @@ Route::middleware(['auth', 'admin'])
     ->name('admin.')
     ->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/history', [ItemReportModerationController::class, 'history'])->name('history');
 
         Route::get('/reports', [ItemReportModerationController::class, 'index'])->name('reports.index');
         Route::get('/reports/{report}', [ItemReportModerationController::class, 'show'])->name('reports.show');

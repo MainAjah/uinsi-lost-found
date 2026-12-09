@@ -1,60 +1,50 @@
 <x-app-layout>
     <div class="page-shell space-y-6 py-8 sm:py-10">
 
-        <div class="flex flex-wrap items-end justify-between gap-3">
-            <div>
-                <span class="eyebrow">{{ __('Area admin') }}</span>
-                <h1 class="mt-1 font-display text-2xl tracking-tight text-stone-900">{{ __('Dashboard Admin') }}</h1>
-            </div>
-            <a href="{{ route('admin.reports.index') }}" class="btn btn-secondary btn-sm">
-                {{ __('Kelola Barang') }}
-            </a>
-        </div>
-
         <div class="grid gap-4 sm:grid-cols-2">
             <div class="card p-5">
                 <div class="flex items-center justify-between gap-3">
-                    <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-500">{{ __('Laporan menunggu') }}</span>
+                    <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-500">{{ __('Semua Barang') }}</span>
                     <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0l-3-3m3 3l3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" /></svg>
                     </span>
                 </div>
-                <p class="mt-3 font-display text-3xl tracking-tight text-stone-900">{{ $pendingReportsCount }}</p>
-                <a href="{{ route('admin.reports.index', ['status' => 'pending_review']) }}" class="link mt-1 inline-flex text-xs">{{ __('Tinjau sekarang') }} →</a>
+                <p class="mt-3 font-display text-3xl tracking-tight text-stone-900">{{ $allReportsCount }}</p>
+                <a href="{{ route('admin.reports.index') }}" class="link mt-1 inline-flex text-xs">{{ __('Lihat semua barang') }} →</a>
             </div>
 
             <div class="card p-5">
                 <div class="flex items-center justify-between gap-3">
-                    <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-500">{{ __('Kategori') }}</span>
-                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-clay-100 text-clay-700">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" /><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z" /></svg>
+                    <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-500">{{ __('Riwayat Barang Dikembalikan') }}</span>
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-sage-100 text-sage-700">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     </span>
                 </div>
-                <p class="mt-3 font-display text-3xl tracking-tight text-stone-900">{{ $categoriesCount }}</p>
-                <a href="{{ route('admin.categories.index') }}" class="link mt-1 inline-flex text-xs">{{ __('Kelola kategori') }} →</a>
+                <p class="mt-3 font-display text-3xl tracking-tight text-stone-900">{{ $returnedReportsCount }}</p>
+                <a href="{{ route('admin.history') }}" class="link mt-1 inline-flex text-xs">{{ __('Lihat riwayat') }} →</a>
             </div>
         </div>
 
         <div class="grid gap-6 lg:grid-cols-[0.9fr_1.4fr]">
             <div class="card p-6">
-                <h3 class="text-sm font-semibold text-stone-900">{{ __('Status Modul Admin') }}</h3>
-                <ul class="mt-4 space-y-3 text-sm text-stone-600">
+                <h3 class="text-sm font-semibold text-stone-900">{{ __('Keterangan Penting') }}</h3>
+                <ul class="mt-4 space-y-4 text-sm text-stone-600">
                     <li class="flex items-start gap-3">
-                        <span class="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full bg-sage-500"></span>
+                        <span class="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full bg-amber-500"></span>
                         <span>
-                            <a href="{{ route('admin.reports.index') }}" class="font-medium text-stone-800 transition hover:text-clay-700">
-                                {{ __('Kelola barang') }}
-                            </a>
-                            <span class="block text-xs text-stone-500">{{ __(':jumlah laporan menunggu review', ['jumlah' => $pendingReportsCount]) }}</span>
+                            <span class="font-medium text-stone-800">{{ __('Batas penyimpanan 4 bulan') }}</span>
+                            <span class="block text-xs leading-relaxed text-stone-500">
+                                {{ __('Barang temuan yang tidak diambil selama 4 bulan sejak tanggal ditemukan akan terhapus otomatis dari sistem.') }}
+                            </span>
                         </span>
                     </li>
                     <li class="flex items-start gap-3">
                         <span class="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full bg-sage-500"></span>
                         <span>
-                            <a href="{{ route('admin.categories.index') }}" class="font-medium text-stone-800 transition hover:text-clay-700">
-                                {{ __('Pengelolaan kategori') }}
-                            </a>
-                            <span class="block text-xs text-stone-500">{{ __('Atur kategori yang tampil pada form laporan.') }}</span>
+                            <span class="font-medium text-stone-800">{{ __('Verifikasi pengambil barang') }}</span>
+                            <span class="block text-xs leading-relaxed text-stone-500">
+                                {{ __('Sebelum menyerahkan barang, pastikan pengambil benar-benar pemilik yang sah, misalnya dengan mencocokkan identitas dan ciri barang.') }}
+                            </span>
                         </span>
                     </li>
                 </ul>
