@@ -11,17 +11,6 @@
             </a>
         </div>
 
-        @if ($overdueReportsCount > 0)
-            <div class="notice notice-warning flex flex-wrap items-center justify-between gap-3">
-                <span>
-                    {{ __(':jumlah barang temuan sudah lewat 4 bulan dan belum diambil. Pertimbangkan untuk menghapusnya.', ['jumlah' => $overdueReportsCount]) }}
-                </span>
-                <a href="{{ route('admin.reports.index', ['status' => 'overdue']) }}" class="font-semibold underline underline-offset-2">
-                    {{ __('Lihat barang') }}
-                </a>
-            </div>
-        @endif
-
         <div class="grid gap-4 sm:grid-cols-2">
             <div class="card p-5">
                 <div class="flex items-center justify-between gap-3">

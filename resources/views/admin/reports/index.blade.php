@@ -1,20 +1,6 @@
 <x-app-layout>
     <div class="page-shell space-y-6 py-8 sm:py-10">
 
-        <div class="flex flex-wrap items-end justify-between gap-3">
-            <div>
-                <span class="eyebrow">{{ __('Area admin') }}</span>
-                <h1 class="mt-1 font-display text-2xl tracking-tight text-stone-900">{{ __('Kelola Barang') }}</h1>
-                <p class="mt-1.5 text-sm text-stone-600">
-                    {{ __('Semua laporan barang, termasuk yang belum disetujui. Buka detail untuk melihat warna, merek, dan foto barang.') }}
-                </p>
-            </div>
-
-            <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary btn-sm">
-                {{ __('Kembali ke dashboard admin') }}
-            </a>
-        </div>
-
         @php
             $messages = [
                 'report-deleted' => __('Barang berhasil dihapus dari daftar.'),
@@ -29,7 +15,6 @@
                 'published' => __('Dipublikasikan'),
                 'returned' => __('Dikembalikan'),
                 'rejected' => __('Ditolak'),
-                'overdue' => __('Lewat 4 Bulan'),
             ];
         @endphp
 
@@ -39,16 +24,9 @@
             </div>
         @endif
 
-        @if (($counts['overdue'] ?? 0) > 0 && $statusFilter !== 'overdue')
-            <div class="notice notice-warning flex flex-wrap items-center justify-between gap-3">
-                <span>
-                    {{ __(':jumlah barang temuan sudah lewat 4 bulan dan belum diambil. Pertimbangkan untuk menghapusnya.', ['jumlah' => $counts['overdue']]) }}
-                </span>
-                <a href="{{ route('admin.reports.index', ['status' => 'overdue']) }}" class="font-semibold underline underline-offset-2">
-                    {{ __('Lihat barang lewat 4 bulan') }}
-                </a>
-            </div>
-        @endif
+        <div class="notice notice-warning">
+            {{ __('Barang temuan yang belum diambil akan otomatis terhapus jika sudah lewat 4 bulan sejak tanggal ditemukan.') }}
+        </div>
 
         <div class="flex flex-wrap gap-2">
             @foreach ($tabs as $key => $label)
@@ -76,8 +54,6 @@
             <div class="card overflow-hidden">
                 <ul class="divide-y divide-stone-100">
                     @foreach ($reports as $report)
-                        @php($isOverdue = $report->isOverdue())
-
                         <li class="p-5 transition hover:bg-cream-50/60 sm:p-6">
                             <div class="flex flex-wrap items-start justify-between gap-4">
                                 <div class="flex min-w-0 flex-1 gap-4">
@@ -97,11 +73,6 @@
                                             <span class="badge bg-cream-100 text-stone-700 ring-1 ring-inset ring-stone-200/70">
                                                 {{ $report->type->label() }}
                                             </span>
-                                            @if ($isOverdue)
-                                                <span class="badge bg-amber-100 text-amber-800 ring-1 ring-inset ring-amber-200/70">
-                                                    {{ __('Lewat 4 bulan') }}
-                                                </span>
-                                            @endif
                                         </div>
 
                                         <a href="{{ route('admin.reports.show', $report) }}"
@@ -135,6 +106,16 @@
                                         {{ __('Lihat Detail') }}
                                     </a>
 
+                                    @if ($report->type === \App\Enums\ReportType::Found && $report->status === \App\Enums\ReportStatus::Published)
+                                        <form method="POST" action="{{ route('admin.reports.return', $report) }}"
+                                              onsubmit="return confirm('{{ __('Konfirmasi barang ini sudah diambil pemiliknya?') }}')">
+                                            @csrf
+                                            <button type="submit" class="btn btn-primary btn-sm">
+                                                {{ __('Konfirmasi Diambil') }}
+                                            </button>
+                                        </form>
+                                    @endif
+
                                     <form method="POST" action="{{ route('admin.reports.destroy', $report) }}"
                                           onsubmit="return confirm('{{ __('Hapus barang ini? Tindakan ini tidak dapat dibatalkan.') }}')">
                                         @csrf
@@ -145,12 +126,6 @@
                                     </form>
                                 </div>
                             </div>
-
-                            @if ($isOverdue)
-                                <p class="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-200/70">
-                                    {{ __('Barang ini sudah lebih dari 4 bulan sejak ditemukan dan belum diambil. Pertimbangkan untuk menghapusnya.') }}
-                                </p>
-                            @endif
                         </li>
                     @endforeach
                 </ul>

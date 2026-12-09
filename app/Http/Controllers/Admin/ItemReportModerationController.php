@@ -37,8 +37,8 @@ class ItemReportModerationController extends Controller
             ->with(['user', 'category', 'location'])
             ->latest();
 
-        if ($statusFilter === 'overdue') {
-            $query->overdue();
+        if ($statusFilter !== 'all') {
+            $query->where('status', $statusFilter);
         } elseif ($statusFilter !== 'all') {
             $query->where('status', $statusFilter);
         }
@@ -51,7 +51,6 @@ class ItemReportModerationController extends Controller
             'published' => ItemReport::where('status', ReportStatus::Published->value)->count(),
             'returned' => ItemReport::where('status', ReportStatus::Returned->value)->count(),
             'rejected' => ItemReport::where('status', ReportStatus::Rejected->value)->count(),
-            'overdue' => ItemReport::overdue()->count(),
         ];
 
         return view('admin.reports.index', [
@@ -191,10 +190,10 @@ class ItemReportModerationController extends Controller
             ]);
         });
 
-        return redirect()
-            ->route('admin.reports.show', $report)
+            return redirect()
+            ->route('admin.reports.index', ['status' => ReportStatus::Returned->value])
             ->with('status', 'report-returned');
-    }
+            }
 
     public function destroy(Request $request, ItemReport $report): RedirectResponse
     {

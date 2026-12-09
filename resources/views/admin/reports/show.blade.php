@@ -8,11 +8,6 @@
                     <div class="mt-1 flex flex-wrap items-center gap-2.5">
                         <h1 class="font-display text-2xl tracking-tight text-stone-900">{{ $report->title }}</h1>
                         <x-report-status-badge :status="$report->status" />
-                        @if ($report->isOverdue())
-                            <span class="badge bg-amber-100 text-amber-800 ring-1 ring-inset ring-amber-200/70">
-                                {{ __('Lewat 4 bulan') }}
-                            </span>
-                        @endif
                     </div>
                 </div>
 
@@ -20,12 +15,6 @@
                     {{ __('Kembali ke daftar barang') }}
                 </a>
             </div>
-
-            @if ($report->isOverdue())
-                <div class="notice notice-warning">
-                    {{ __('Barang ini sudah lebih dari 4 bulan sejak ditemukan dan belum diambil. Pertimbangkan untuk menghapusnya.') }}
-                </div>
-            @endif
 
             @php
                 $messages = [
@@ -227,7 +216,7 @@
                     <form method="POST" action="{{ route('admin.reports.return', $report) }}">
                         @csrf
                         <button type="submit" class="btn bg-sky-600 text-white hover:bg-sky-700">
-                            {{ __('Tandai Sudah Dikembalikan') }}
+                            {{ __('Konfirmasi Diambil') }}
                         </button>
                     </form>
                 </div>
