@@ -39,13 +39,14 @@ final class ReportMatchService
             : ReportType::Lost;
 
         $candidates = ItemReport::query()
-            ->with(['category', 'location'])
-            ->where('type', $oppositeType->value)
-            ->where('status', ReportStatus::Published->value)
-            ->whereKeyNot($source->getKey())
-            ->latest('incident_date')
-            ->limit(100)
-            ->get();
+        ->with(['category', 'location'])
+        ->where('type', $oppositeType->value)
+        ->where('status', ReportStatus::Published->value)
+        ->where('category_id', $source->category_id)
+        ->whereKeyNot($source->getKey())
+        ->latest('incident_date')
+        ->limit(100)
+        ->get();
 
         $sourceKeywords = $this->extractKeywords($source->title);
 

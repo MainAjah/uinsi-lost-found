@@ -110,21 +110,13 @@
     <section class="space-y-5 border-t border-stone-100 pt-7">
         <div class="flex items-center gap-2">
             <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-xs font-semibold text-amber-800">3</span>
-            <h3 class="text-sm font-semibold text-stone-900">{{ __('Deskripsi & privasi') }}</h3>
+            <h3 class="text-sm font-semibold text-stone-900">{{ __('Deskripsi') }}</h3>
         </div>
 
         <div>
-            <x-input-label for="description" :value="__('Deskripsi Publik')" />
-            <textarea id="description" name="description" rows="4" class="field" required placeholder="{{ __('Jelaskan bentuk, warna, dan kondisi barang. Jangan tulis nomor telepon atau data pribadi di sini.') }}">{{ old('description', $isEdit ? $report->description : '') }}</textarea>
-            <p class="mt-1.5 text-xs text-stone-500">{{ __('Deskripsi ini akan terlihat publik setelah laporan disetujui admin.') }}</p>
+            <x-input-label for="description" :value="__('Deskripsi')" />
+            <textarea id="description" name="description" rows="4" class="field" required placeholder="{{ __('Jelaskan lebih detail dan rinci') }}">{{ old('description', $isEdit ? $report->description : '') }}</textarea>
             <x-input-error :messages="$errors->get('description')" class="mt-2" />
-        </div>
-
-        <div class="rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 sm:p-5">
-            <x-input-label for="private_details" :value="__('Ciri Khusus / Detail Privat (opsional)')" />
-            <textarea id="private_details" name="private_details" rows="3" class="field" placeholder="{{ __('Contoh: nomor seri, isi dompet, goresan khusus. Hanya Anda dan admin yang dapat melihat ini.') }}">{{ old('private_details', $isEdit ? $report->private_details : '') }}</textarea>
-            <p class="mt-1.5 text-xs text-amber-800">{{ __('Jangan tulis nomor telepon atau email di sini. Detail ini tidak pernah ditampilkan di halaman publik.') }}</p>
-            <x-input-error :messages="$errors->get('private_details')" class="mt-2" />
         </div>
     </section>
 
