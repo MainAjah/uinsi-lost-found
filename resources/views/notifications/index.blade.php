@@ -1,6 +1,49 @@
 <x-app-layout>
     <div class="page-shell py-8 sm:py-10">
         <div class="mx-auto max-w-4xl space-y-6">
+
+            @php
+                $messages = [
+                    'notification-read' => __('Notifikasi ditandai sudah dibaca.'),
+                    'notifications-all-read' => __('Semua notifikasi ditandai sudah dibaca.'),
+                    'notifications-all-deleted' => __('Semua notifikasi berhasil dihapus.'),
+                ];
+            @endphp
+
+            @if (session('status') && isset($messages[session('status')]))
+                <div class="notice notice-success">
+                    {{ $messages[session('status')] }}
+                </div>
+            @endif
+
+            @if ($notifications->isNotEmpty())
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-sm text-stone-600">
+                        {{ __(':jumlah belum dibaca', ['jumlah' => $unreadCount]) }}
+                    </p>
+
+                    <div class="flex flex-wrap gap-2">
+                        @if ($unreadCount > 0)
+                            <form method="POST" action="{{ route('notifications.read-all') }}">
+                                @csrf
+                                <button type="submit" class="btn btn-secondary btn-sm">
+                                    {{ __('Baca Semua') }}
+                                </button>
+                            </form>
+                        @endif
+
+                        <form method="POST" action="{{ route('notifications.destroy-all') }}"
+                              onsubmit="return confirm('{{ __('Hapus semua notifikasi? Tindakan ini tidak dapat dibatalkan.') }}')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                {{ __('Hapus Semua') }}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
             @if ($notifications->isEmpty())
                 <div class="card p-12 text-center">
                     <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-cream-100 text-clay-400">

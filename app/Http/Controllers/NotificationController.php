@@ -49,4 +49,15 @@ class NotificationController extends Controller
             ->route('notifications.index')
             ->with('status', 'notifications-all-read');
     }
+
+    public function destroyAll(Request $request): RedirectResponse
+    {
+        $request->user()
+            ->notifications()
+            ->delete();
+
+        return redirect()
+            ->route('notifications.index')
+            ->with('status', 'notifications-all-deleted');
+    }
 }

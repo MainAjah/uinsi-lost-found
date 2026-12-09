@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AdminActivityLog;
 use App\Models\ItemReport;
 use App\Models\Notification;
+use App\Support\ReportMatchService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,6 @@ class ItemReportModerationController extends Controller
             ReportStatus::Published->value,
             ReportStatus::Returned->value,
             ReportStatus::Rejected->value,
-            'overdue',
         ];
 
         if (! in_array($statusFilter, $allowedFilters, true)) {
@@ -38,8 +38,6 @@ class ItemReportModerationController extends Controller
             ->latest();
 
         if ($statusFilter !== 'all') {
-            $query->where('status', $statusFilter);
-        } elseif ($statusFilter !== 'all') {
             $query->where('status', $statusFilter);
         }
 
@@ -104,10 +102,12 @@ class ItemReportModerationController extends Controller
 
             Notification::forceCreate([
                 'user_id' => $lockedReport->user_id,
-                'title' => __('Laporan Dipublikasikan'),
-                'body' => __('Laporan ":judul" telah disetujui admin dan sekarang tampil di halaman publik.', ['judul' => $lockedReport->title]),
+                'title' => __('Laporan Dikonfirmasi'),
+                'body' => __('Laporan ":judul" telah dikonfirmasi admin dan sekarang tampil di beranda.', ['judul' => $lockedReport->title]),
             ]);
         });
+
+        $this->notifyMatches($report->fresh());
 
         return redirect()
             ->route('admin.reports.show', $report)
@@ -143,15 +143,6 @@ class ItemReportModerationController extends Controller
                 'type' => $lockedReport->type->value,
                 'rejection_reason' => $lockedReport->rejection_reason,
             ]);
-
-            Notification::forceCreate([
-                'user_id' => $lockedReport->user_id,
-                'title' => __('Laporan Ditolak'),
-                'body' => __('Laporan ":judul" ditolak admin: :alasan', [
-                    'judul' => $lockedReport->title,
-                    'alasan' => $lockedReport->rejection_reason,
-                ]),
-            ]);
         });
 
         return redirect()
@@ -182,18 +173,12 @@ class ItemReportModerationController extends Controller
                 'title' => $lockedReport->title,
                 'type' => $lockedReport->type->value,
             ]);
-
-            Notification::forceCreate([
-                'user_id' => $lockedReport->user_id,
-                'title' => __('Barang Telah Dikembalikan'),
-                'body' => __('Serah terima barang ":judul" telah dikonfirmasi admin.', ['judul' => $lockedReport->title]),
-            ]);
         });
 
-            return redirect()
+        return redirect()
             ->route('admin.reports.index', ['status' => ReportStatus::Returned->value])
             ->with('status', 'report-returned');
-            }
+    }
 
     public function destroy(Request $request, ItemReport $report): RedirectResponse
     {
@@ -205,18 +190,41 @@ class ItemReportModerationController extends Controller
                 'type' => $report->type->value,
             ]);
 
-            Notification::forceCreate([
-                'user_id' => $report->user_id,
-                'title' => __('Laporan Dihapus'),
-                'body' => __('Laporan ":judul" telah dihapus oleh admin.', ['judul' => $report->title]),
-            ]);
-
             $report->delete();
         });
 
         return redirect()
             ->route('admin.reports.index')
             ->with('status', 'report-deleted');
+    }
+
+    /**
+     * Kirim notifikasi ke pemilik barang hilang jika ada barang temuan
+     * dari mahasiswa lain yang cocok (kategori harus sama).
+     */
+    private function notifyMatches(ItemReport $report): void
+    {
+        $matches = app(ReportMatchService::class)
+            ->recommendFor($report)
+            ->filter(fn (array $match): bool => $match['report']->user_id !== $report->user_id);
+
+        foreach ($matches as $match) {
+            $candidate = $match['report'];
+
+            // Pasangkan: siapa yang kehilangan dan barang temuan mana yang cocok.
+            [$lost, $found] = $report->type === ReportType::Lost
+                ? [$report, $candidate]
+                : [$candidate, $report];
+
+            Notification::forceCreate([
+                'user_id' => $lost->user_id,
+                'title' => __('Ada Barang yang Cocok'),
+                'body' => __('Barang ":temuan" yang ditemukan mahasiswa lain cocok dengan laporan kehilangan ":hilang" milikmu. Silakan datang ke pusat barang untuk memastikan.', [
+                    'temuan' => $found->title,
+                    'hilang' => $lost->title,
+                ]),
+            ]);
+        }
     }
 
     private function ensurePendingReview(ItemReport $report): void
