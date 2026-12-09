@@ -104,14 +104,24 @@
                                         {{ __('Lihat Detail') }}
                                     </a>
 
-                                    @if ($report->type === \App\Enums\ReportType::Found && $report->status === \App\Enums\ReportStatus::Published)
-                                        <form method="POST" action="{{ route('admin.reports.return', $report) }}"
-                                              onsubmit="return confirm('{{ __('Konfirmasi barang ini sudah diambil pemiliknya?') }}')">
-                                            @csrf
-                                            <button type="submit" class="btn btn-primary btn-sm">
-                                                {{ __('Konfirmasi Diambil') }}
-                                            </button>
-                                        </form>
+                                    @if ($report->status === \App\Enums\ReportStatus::Published)
+                                        @if ($report->type === \App\Enums\ReportType::Found)
+                                            <form method="POST" action="{{ route('admin.reports.return', $report) }}"
+                                                  onsubmit="return confirm('{{ __('Konfirmasi barang ini sudah diambil pemiliknya?') }}')">
+                                                @csrf
+                                                <button type="submit" class="btn btn-primary btn-sm">
+                                                    {{ __('Konfirmasi Diambil') }}
+                                                </button>
+                                            </form>
+                                        @else
+                                            <form method="POST" action="{{ route('admin.reports.return', $report) }}"
+                                                  onsubmit="return confirm('{{ __('Konfirmasi barang ini sudah ditemukan oleh pemiliknya?') }}')">
+                                                @csrf
+                                                <button type="submit" class="btn btn-primary btn-sm">
+                                                    {{ __('Barang Ditemukan') }}
+                                                </button>
+                                            </form>
+                                        @endif
                                     @endif
 
                                     <form method="POST" action="{{ route('admin.reports.destroy', $report) }}"

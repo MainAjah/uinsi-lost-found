@@ -174,9 +174,9 @@ class ItemReportModerationController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($lockedReport->type !== ReportType::Found || $lockedReport->status !== ReportStatus::Published) {
+            if ($lockedReport->status !== ReportStatus::Published) {
                 throw ValidationException::withMessages([
-                    'status' => __('Hanya laporan barang ditemukan berstatus Dipublikasikan yang dapat ditandai sudah dikembalikan.'),
+                    'status' => __('Hanya laporan berstatus Dipublikasikan yang dapat ditandai sudah selesai.'),
                 ]);
             }
 

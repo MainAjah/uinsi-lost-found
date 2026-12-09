@@ -205,18 +205,25 @@
                 </div>
             @endif
 
-            @if ($report->type === \App\Enums\ReportType::Found && $report->status === \App\Enums\ReportStatus::Published)
+            @if ($report->status === \App\Enums\ReportStatus::Published)
                 <div class="card flex flex-wrap items-center justify-between gap-4 border-sky-200/80 p-6">
                     <div>
-                        <h3 class="text-sm font-semibold text-stone-900">{{ __('Konfirmasi Serah Terima Barang') }}</h3>
-                        <p class="mt-1 text-sm text-stone-600">
-                            {{ __('Tandai laporan ini sudah dikembalikan setelah barang diserahkan kepada pemiliknya.') }}
-                        </p>
+                        @if ($report->type === \App\Enums\ReportType::Found)
+                            <h3 class="text-sm font-semibold text-stone-900">{{ __('Konfirmasi Serah Terima Barang') }}</h3>
+                            <p class="mt-1 text-sm text-stone-600">
+                                {{ __('Tandai laporan ini sudah dikembalikan setelah barang diserahkan kepada pemiliknya.') }}
+                            </p>
+                        @else
+                            <h3 class="text-sm font-semibold text-stone-900">{{ __('Konfirmasi Barang Ditemukan') }}</h3>
+                            <p class="mt-1 text-sm text-stone-600">
+                                {{ __('Tandai laporan ini selesai setelah barang yang hilang sudah ditemukan pemiliknya.') }}
+                            </p>
+                        @endif
                     </div>
                     <form method="POST" action="{{ route('admin.reports.return', $report) }}">
                         @csrf
                         <button type="submit" class="btn bg-sky-600 text-white hover:bg-sky-700">
-                            {{ __('Konfirmasi Diambil') }}
+                            {{ $report->type === \App\Enums\ReportType::Found ? __('Konfirmasi Diambil') : __('Barang Ditemukan') }}
                         </button>
                     </form>
                 </div>
