@@ -1,26 +1,28 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <span class="eyebrow">{{ __('Area admin') }}</span>
-                <h2 class="mt-1 font-display text-2xl tracking-tight text-stone-900">
-                    {{ __('Dashboard Admin') }}
-                </h2>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('admin.reports.index') }}" class="btn btn-primary btn-sm">
-                    {{ __('Antrean Moderasi (:jumlah)', ['jumlah' => $pendingReportsCount]) }}
-                </a>
-                <span class="badge bg-clay-100 text-clay-800 ring-1 ring-inset ring-clay-200/70">
-                    {{ __('Admin') }}
-                </span>
-            </div>
-        </div>
-    </x-slot>
-
     <div class="page-shell space-y-6 py-8 sm:py-10">
 
-        <div class="grid gap-4 sm:grid-cols-3">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <span class="eyebrow">{{ __('Area admin') }}</span>
+                <h1 class="mt-1 font-display text-2xl tracking-tight text-stone-900">{{ __('Dashboard Admin') }}</h1>
+            </div>
+            <a href="{{ route('admin.reports.index') }}" class="btn btn-secondary btn-sm">
+                {{ __('Kelola Barang') }}
+            </a>
+        </div>
+
+        @if ($overdueReportsCount > 0)
+            <div class="notice notice-warning flex flex-wrap items-center justify-between gap-3">
+                <span>
+                    {{ __(':jumlah barang temuan sudah lewat 4 bulan dan belum diambil. Pertimbangkan untuk menghapusnya.', ['jumlah' => $overdueReportsCount]) }}
+                </span>
+                <a href="{{ route('admin.reports.index', ['status' => 'overdue']) }}" class="font-semibold underline underline-offset-2">
+                    {{ __('Lihat barang') }}
+                </a>
+            </div>
+        @endif
+
+        <div class="grid gap-4 sm:grid-cols-2">
             <div class="card p-5">
                 <div class="flex items-center justify-between gap-3">
                     <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-500">{{ __('Laporan menunggu') }}</span>
@@ -29,18 +31,7 @@
                     </span>
                 </div>
                 <p class="mt-3 font-display text-3xl tracking-tight text-stone-900">{{ $pendingReportsCount }}</p>
-                <a href="{{ route('admin.reports.index') }}" class="link mt-1 inline-flex text-xs">{{ __('Tinjau sekarang') }} →</a>
-            </div>
-
-            <div class="card p-5">
-                <div class="flex items-center justify-between gap-3">
-                    <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-500">{{ __('Klaim aktif') }}</span>
-                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-sage-100 text-sage-700">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                    </span>
-                </div>
-                <p class="mt-3 font-display text-3xl tracking-tight text-stone-900">{{ $pendingClaimsCount }}</p>
-                <a href="{{ route('admin.claims.index') }}" class="link mt-1 inline-flex text-xs">{{ __('Verifikasi klaim') }} →</a>
+                <a href="{{ route('admin.reports.index', ['status' => 'pending_review']) }}" class="link mt-1 inline-flex text-xs">{{ __('Tinjau sekarang') }} →</a>
             </div>
 
             <div class="card p-5">
@@ -63,18 +54,9 @@
                         <span class="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full bg-sage-500"></span>
                         <span>
                             <a href="{{ route('admin.reports.index') }}" class="font-medium text-stone-800 transition hover:text-clay-700">
-                                {{ __('Moderasi laporan') }}
+                                {{ __('Kelola barang') }}
                             </a>
                             <span class="block text-xs text-stone-500">{{ __(':jumlah laporan menunggu review', ['jumlah' => $pendingReportsCount]) }}</span>
-                        </span>
-                    </li>
-                    <li class="flex items-start gap-3">
-                        <span class="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full bg-sage-500"></span>
-                        <span>
-                            <a href="{{ route('admin.claims.index') }}" class="font-medium text-stone-800 transition hover:text-clay-700">
-                                {{ __('Moderasi klaim') }}
-                            </a>
-                            <span class="block text-xs text-stone-500">{{ __(':jumlah klaim aktif menunggu verifikasi', ['jumlah' => $pendingClaimsCount]) }}</span>
                         </span>
                     </li>
                     <li class="flex items-start gap-3">
@@ -92,7 +74,7 @@
             <div class="card overflow-hidden">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 px-6 py-4">
                     <h3 class="text-sm font-semibold text-stone-900">{{ __('Antrean Laporan Menunggu Review') }}</h3>
-                    <a href="{{ route('admin.reports.index') }}" class="link text-xs">{{ __('Lihat semua') }}</a>
+                    <a href="{{ route('admin.reports.index', ['status' => 'pending_review']) }}" class="link text-xs">{{ __('Lihat semua') }}</a>
                 </div>
 
                 @if ($pendingReports->isEmpty())

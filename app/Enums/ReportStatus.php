@@ -33,12 +33,4 @@ enum ReportStatus: string
     {
         return [self::Published, self::Returned];
     }
-
-    /**
-     * Status yang masih dapat menerima klaim baru.
-     */
-    public function acceptsClaims(): bool
-    {
-        return $this === self::Published;
-    }
 }

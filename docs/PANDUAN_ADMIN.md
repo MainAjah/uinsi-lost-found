@@ -16,7 +16,7 @@ Pengguna biasa yang membuka `/admin` akan mendapat **403**, bukan halaman kosong
 Halaman `/admin` menampilkan:
 
 - jumlah laporan berstatus **Menunggu Review**;
-- jumlah klaim aktif (**Diajukan** + **Sedang Ditinjau**);
+- jumlah kategori aktif;
 - lima laporan terbaru yang menunggu review.
 
 Gunakan angka ini untuk menentukan prioritas harian.
@@ -43,37 +43,14 @@ Ditolak, dan Semua.
 ### Menandai barang sudah dikembalikan
 
 1. Laporan harus berjenis **Barang Ditemukan** dan berstatus **Dipublikasikan**.
-2. Harus sudah ada **klaim yang disetujui** pada laporan tersebut.
+2. Pastikan barang sudah diserahkan kepada pemilik yang sah.
 3. Buka detail laporan → **Tandai Sudah Dikembalikan**.
-4. Status laporan menjadi **Sudah Dikembalikan**; pelapor dan pengklaim menerima notifikasi.
+4. Status laporan menjadi **Sudah Dikembalikan**; pelapor menerima notifikasi.
 
 > Laporan berstatus selain **Menunggu Review** tidak dapat disetujui/ditolak lagi.
 > Ini mencegah moderasi ganda dan menjaga jejak audit.
 
-## 4. Moderasi klaim
-
-Menu **Admin → Klaim**. Filter: Aktif, Perlu Info, Disetujui, Ditolak, Semua.
-
-Alur yang disarankan:
-
-1. **Diajukan** → buka detail, baca alasan dan bukti kepemilikan.
-2. Klik **Tandai Sedang Ditinjau** bila sedang diperiksa.
-3. Bila bukti kurang, klik **Minta Informasi Tambahan** dan tulis catatan yang jelas.
-   Pengguna dapat memperbarui klaim; status kembali ke **Sedang Ditinjau**.
-4. Bila cocok, klik **Setujui**. Bila tidak, klik **Tolak** dengan alasan wajib.
-
-Aturan penting:
-
-- Hanya klaim berstatus **Diajukan** atau **Sedang Ditinjau** yang dapat dimoderasi.
-- Satu laporan hanya boleh memiliki **satu klaim disetujui**.
-- Saat satu klaim disetujui, klaim lain pada laporan yang sama **otomatis ditolak**
-  dengan catatan sistem, dan pengklaim lain menerima notifikasi.
-- Klaim hanya dapat disetujui selama laporan masih **Dipublikasikan**.
-
-> Bukti klaim (`ownership_evidence`, berkas bukti, `admin_note`) bersifat privat.
-> Jangan menyalinnya ke halaman publik, tangkapan layar, atau grup chat.
-
-## 5. Kategori
+## 4. Kategori
 
 Menu **Admin → Kategori**:
 
@@ -84,19 +61,20 @@ Menu **Admin → Kategori**:
 Jika kategori masih dipakai, nonaktifkan saja. Kategori nonaktif tidak muncul
 sebagai pilihan pada form laporan baru, tetapi laporan lama tetap valid.
 
-## 6. Jejak audit
+## 5. Jejak audit
 
-Setiap aksi admin (setujui/tolak laporan, moderasi klaim, perubahan kategori)
-dicatat di `admin_activity_logs` dan ditampilkan pada halaman detail entitas terkait.
-Log bersifat **append-only**: tidak ada fitur edit/hapus dari antarmuka.
+Setiap aksi admin (setujui/tolak laporan, penandaan barang dikembalikan,
+perubahan kategori) dicatat di `admin_activity_logs` dan ditampilkan pada halaman
+detail entitas terkait. Log bersifat **append-only**: tidak ada fitur edit/hapus
+dari antarmuka.
 
-## 7. Notifikasi
+## 6. Notifikasi
 
 Admin tidak menerima notifikasi in-app; notifikasi ditujukan kepada pengguna.
 Pastikan setiap keputusan moderasi disertai catatan/alasan yang jelas karena
 alasan tersebut dikirim ke pengguna.
 
-## 8. Checklist keamanan admin
+## 7. Checklist keamanan admin
 
 - Jangan memakai akun admin demo di produksi.
 - Jangan membagikan password admin lewat chat atau repositori.

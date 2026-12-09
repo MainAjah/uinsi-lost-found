@@ -46,6 +46,22 @@
 
         <div class="grid gap-5 sm:grid-cols-2">
             <div>
+                <x-input-label for="brand" :value="__('Merek')" />
+                <x-text-input id="brand" name="brand" type="text" class="w-full" :value="old('brand', $isEdit ? $report->brand : '')" placeholder="{{ __('mis. Samsung, Eiger, tidak tahu') }}" />
+                <p class="mt-1.5 text-xs text-stone-500">{{ __('Opsional. Isi jika merek barang diketahui.') }}</p>
+                <x-input-error :messages="$errors->get('brand')" class="mt-2" />
+            </div>
+
+            <div>
+                <x-input-label for="color" :value="__('Warna')" />
+                <x-text-input id="color" name="color" type="text" class="w-full" :value="old('color', $isEdit ? $report->color : '')" placeholder="{{ __('mis. Hitam, biru tua, tidak tahu') }}" />
+                <p class="mt-1.5 text-xs text-stone-500">{{ __('Opsional. Membantu admin mengenali barang.') }}</p>
+                <x-input-error :messages="$errors->get('color')" class="mt-2" />
+            </div>
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+            <div>
                 <x-input-label for="category_id" :value="__('Kategori')" />
                 <select id="category_id" name="category_id" class="field" required>
                     <option value="">{{ __('— Pilih kategori —') }}</option>

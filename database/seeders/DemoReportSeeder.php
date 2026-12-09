@@ -2,12 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Enums\ClaimStatus;
 use App\Enums\ReportStatus;
 use App\Enums\ReportType;
 use App\Models\AdminActivityLog;
 use App\Models\Category;
-use App\Models\Claim;
 use App\Models\ItemReport;
 use App\Models\Location;
 use App\Models\Notification;
@@ -20,7 +18,7 @@ use Illuminate\Database\Seeder;
  *
  * Semua judul diberi awalan `[DEMO]` dan deskripsi menyebut bahwa datanya
  * fiktif. Seeder ini idempoten: menjalankannya berulang tidak menggandakan
- * laporan, klaim, atau notifikasi.
+ * laporan atau notifikasi.
  *
  * Seeder ini dilewati di lingkungan produksi agar data demo tidak pernah
  * tercampur dengan data nyata.
@@ -57,6 +55,7 @@ class DemoReportSeeder extends Seeder
             [
                 'owner' => $userA,
                 'title' => '[DEMO] Dompet Kulit Cokelat',
+                'brand' => 'Tidak tahu',
                 'type' => ReportType::Lost,
                 'category' => 'Dompet & Tas',
                 'location' => 'Kantin',
@@ -71,6 +70,7 @@ class DemoReportSeeder extends Seeder
             [
                 'owner' => $userB,
                 'title' => '[DEMO] Kunci Motor Honda',
+                'brand' => 'Honda',
                 'type' => ReportType::Found,
                 'category' => 'Kunci',
                 'location' => 'Area Parkir',
@@ -85,6 +85,7 @@ class DemoReportSeeder extends Seeder
             [
                 'owner' => $userB,
                 'title' => '[DEMO] Powerbank Hitam',
+                'brand' => 'Samsung',
                 'type' => ReportType::Found,
                 'category' => 'Elektronik',
                 'location' => 'Perpustakaan',
@@ -99,6 +100,7 @@ class DemoReportSeeder extends Seeder
             [
                 'owner' => $userB,
                 'title' => '[DEMO] Jaket Hoodie Abu-abu',
+                'brand' => 'Eiger',
                 'type' => ReportType::Found,
                 'category' => 'Pakaian & Aksesori',
                 'location' => 'Gedung Kuliah',
@@ -113,6 +115,7 @@ class DemoReportSeeder extends Seeder
             [
                 'owner' => $userA,
                 'title' => '[DEMO] KTM atas Nama Fiktif',
+                'brand' => null,
                 'type' => ReportType::Lost,
                 'category' => 'Dokumen & Kartu',
                 'location' => 'Perpustakaan',
@@ -127,6 +130,7 @@ class DemoReportSeeder extends Seeder
             [
                 'owner' => $userB,
                 'title' => '[DEMO] Earphone Kabel Putih',
+                'brand' => 'Samsung',
                 'type' => ReportType::Found,
                 'category' => 'Elektronik',
                 'location' => 'Masjid Kampus',
@@ -141,6 +145,7 @@ class DemoReportSeeder extends Seeder
             [
                 'owner' => $userB,
                 'title' => '[DEMO] Botol Minum Stainless',
+                'brand' => 'Tidak tahu',
                 'type' => ReportType::Found,
                 'category' => 'Lainnya',
                 'location' => 'Lapangan',
@@ -163,6 +168,7 @@ class DemoReportSeeder extends Seeder
             $report->user_id = $data['owner']->id;
             $report->fill([
                 'type' => $data['type'],
+                'brand' => $data['brand'],
                 'description' => $data['description'],
                 'private_details' => $data['private_details'],
                 'category_id' => $categoryId($data['category']),
@@ -181,39 +187,8 @@ class DemoReportSeeder extends Seeder
             $saved[$data['title']] = $report;
         }
 
-        // Klaim contoh pada laporan barang ditemukan milik User B.
-        $submittedClaim = $this->upsertClaim(
-            report: $saved['[DEMO] Kunci Motor Honda'],
-            claimant: $userA,
-            status: ClaimStatus::Submitted,
-            reason: 'Data demo: kunci ini milik saya, gantungannya bergambar kartun yang sama.',
-            evidence: 'Data demo: nomor kunci fiktif HONDA-DEMO-001 dan ciri goresan pada gagang.',
-        );
-
-        $needsInfoClaim = $this->upsertClaim(
-            report: $saved['[DEMO] Powerbank Hitam'],
-            claimant: $userA,
-            status: ClaimStatus::NeedsMoreInfo,
-            reason: 'Data demo: powerbank ini tertinggal saat saya belajar di perpustakaan.',
-            evidence: 'Data demo: ada stiker kecil di bagian belakang.',
-            adminNote: 'Data demo: mohon lampirkan foto sisi belakang powerbank.',
-            admin: $admin,
-        );
-
-        $approvedClaim = $this->upsertClaim(
-            report: $saved['[DEMO] Jaket Hoodie Abu-abu'],
-            claimant: $userA,
-            status: ClaimStatus::Approved,
-            reason: 'Data demo: jaket ini milik saya dan ada nama fiktif di label dalam.',
-            evidence: 'Data demo: nama fiktif pada label dalam sesuai.',
-            adminNote: 'Data demo: klaim disetujui setelah ciri khusus cocok.',
-            admin: $admin,
-        );
-
         // Notifikasi contoh agar menu notifikasi tidak kosong saat demo.
         $this->notify($userA, '[DEMO] Laporan Dipublikasikan', 'Laporan "[DEMO] Dompet Kulit Cokelat" telah disetujui admin.');
-        $this->notify($userA, '[DEMO] Klaim Memerlukan Informasi Tambahan', 'Admin meminta informasi tambahan untuk klaim "[DEMO] Powerbank Hitam".');
-        $this->notify($userA, '[DEMO] Klaim Disetujui', 'Klaim Anda untuk "[DEMO] Jaket Hoodie Abu-abu" disetujui.');
         $this->notify($userB, '[DEMO] Laporan Dipublikasikan', 'Laporan "[DEMO] Kunci Motor Honda" telah disetujui admin.');
         $this->notify($userB, '[DEMO] Barang Telah Dikembalikan', 'Serah terima "[DEMO] Jaket Hoodie Abu-abu" telah dikonfirmasi admin.');
 
@@ -222,44 +197,12 @@ class DemoReportSeeder extends Seeder
             'title' => '[DEMO] Dompet Kulit Cokelat',
             'type' => ReportType::Lost->value,
         ]);
-        $this->log($admin, 'claim.approved', $approvedClaim, [
-            'item_report_id' => $approvedClaim->item_report_id,
-            'claimant_id' => $approvedClaim->claimant_id,
-        ]);
         $this->log($admin, 'report.returned', $saved['[DEMO] Jaket Hoodie Abu-abu'], [
-            'approved_claim_id' => $approvedClaim->id,
-            'claimant_id' => $approvedClaim->claimant_id,
+            'title' => '[DEMO] Jaket Hoodie Abu-abu',
+            'type' => ReportType::Found->value,
         ]);
 
-        $this->command?->info('Data demo siap: 7 laporan, 3 klaim, 5 notifikasi.');
-        $this->command?->line('Klaim diajukan: '.$submittedClaim->id.' | Perlu info: '.$needsInfoClaim->id.' | Disetujui: '.$approvedClaim->id);
-    }
-
-    private function upsertClaim(
-        ItemReport $report,
-        User $claimant,
-        ClaimStatus $status,
-        string $reason,
-        string $evidence,
-        ?string $adminNote = null,
-        ?User $admin = null,
-    ): Claim {
-        $claim = Claim::firstOrNew([
-            'item_report_id' => $report->id,
-            'claimant_id' => $claimant->id,
-        ]);
-
-        // `claimant_id` sengaja tidak fillable, jadi diisi eksplisit.
-        $claim->claimant_id = $claimant->id;
-        $claim->claim_reason = $reason;
-        $claim->ownership_evidence = $evidence;
-        $claim->status = $status;
-        $claim->admin_note = $adminNote;
-        $claim->reviewed_by = $status === ClaimStatus::Submitted ? null : $admin?->id;
-        $claim->reviewed_at = $status === ClaimStatus::Submitted ? null : now();
-        $claim->save();
-
-        return $claim;
+        $this->command?->info('Data demo siap: 7 laporan, 3 notifikasi.');
     }
 
     private function notify(User $user, string $title, string $body): void

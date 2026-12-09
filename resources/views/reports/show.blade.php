@@ -1,22 +1,4 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <div class="min-w-0">
-                <span class="eyebrow">{{ __('Detail laporan') }}</span>
-                <div class="mt-1 flex flex-wrap items-center gap-2.5">
-                    <h2 class="font-display text-2xl tracking-tight text-stone-900">
-                        {{ $report->title }}
-                    </h2>
-                    <x-report-status-badge :status="$report->status" />
-                </div>
-            </div>
-
-            <a href="{{ route('reports.index') }}" class="btn btn-secondary btn-sm">
-                {{ __('Kembali ke laporan saya') }}
-            </a>
-        </div>
-    </x-slot>
-
     <div class="page-shell py-8 sm:py-10">
         <div class="mx-auto max-w-4xl space-y-6">
 
@@ -56,13 +38,17 @@
                 @endif
 
                 <div class="space-y-7 p-6 sm:p-8">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="badge {{ $report->type === \App\Enums\ReportType::Lost ? 'bg-clay-600 text-white' : 'bg-sage-600 text-white' }}">
-                            {{ $report->type->label() }}
-                        </span>
-                        <span class="badge bg-cream-100 text-stone-700 ring-1 ring-inset ring-stone-200/70">
-                            {{ $report->category->name }}
-                        </span>
+                    <div>
+                        <h1 class="font-display text-2xl tracking-tight text-stone-900 sm:text-3xl">{{ $report->title }}</h1>
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                            <x-report-status-badge :status="$report->status" />
+                            <span class="badge {{ $report->type === \App\Enums\ReportType::Lost ? 'bg-clay-600 text-white' : 'bg-sage-600 text-white' }}">
+                                {{ $report->type->label() }}
+                            </span>
+                            <span class="badge bg-cream-100 text-stone-700 ring-1 ring-inset ring-stone-200/70">
+                                {{ $report->category->name }}
+                            </span>
+                        </div>
                     </div>
 
                     <dl class="grid gap-4 rounded-2xl border border-stone-200/70 bg-cream-50/80 p-5 sm:grid-cols-2">
@@ -74,6 +60,12 @@
                             <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">{{ __('Kategori') }}</dt>
                             <dd class="mt-1 text-sm font-medium text-stone-900">{{ $report->category->name }}</dd>
                         </div>
+                        @if ($report->brand)
+                            <div>
+                                <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">{{ __('Merek') }}</dt>
+                                <dd class="mt-1 text-sm font-medium text-stone-900">{{ $report->brand }}</dd>
+                            </div>
+                        @endif
                         <div>
                             <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">{{ __('Lokasi') }}</dt>
                             <dd class="mt-1 text-sm font-medium text-stone-900">

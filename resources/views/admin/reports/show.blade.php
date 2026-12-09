@@ -1,24 +1,31 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="min-w-0">
-                <span class="eyebrow">{{ __('Moderasi laporan') }}</span>
-                <div class="mt-1 flex flex-wrap items-center gap-2.5">
-                    <h2 class="font-display text-2xl tracking-tight text-stone-900">
-                        {{ __('Tinjau: :judul', ['judul' => $report->title]) }}
-                    </h2>
-                    <x-report-status-badge :status="$report->status" />
-                </div>
-            </div>
-
-            <a href="{{ route('admin.reports.index') }}" class="btn btn-secondary btn-sm">
-                {{ __('Kembali ke antrean moderasi') }}
-            </a>
-        </div>
-    </x-slot>
-
     <div class="page-shell py-8 sm:py-10">
         <div class="mx-auto max-w-5xl space-y-6">
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <span class="eyebrow">{{ __('Detail barang') }}</span>
+                    <div class="mt-1 flex flex-wrap items-center gap-2.5">
+                        <h1 class="font-display text-2xl tracking-tight text-stone-900">{{ $report->title }}</h1>
+                        <x-report-status-badge :status="$report->status" />
+                        @if ($report->isOverdue())
+                            <span class="badge bg-amber-100 text-amber-800 ring-1 ring-inset ring-amber-200/70">
+                                {{ __('Lewat 4 bulan') }}
+                            </span>
+                        @endif
+                    </div>
+                </div>
+
+                <a href="{{ route('admin.reports.index') }}" class="btn btn-secondary btn-sm">
+                    {{ __('Kembali ke daftar barang') }}
+                </a>
+            </div>
+
+            @if ($report->isOverdue())
+                <div class="notice notice-warning">
+                    {{ __('Barang ini sudah lebih dari 4 bulan sejak ditemukan dan belum diambil. Pertimbangkan untuk menghapusnya.') }}
+                </div>
+            @endif
 
             @php
                 $messages = [
@@ -68,6 +75,18 @@
                             <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">{{ __('Kategori') }}</dt>
                             <dd class="mt-1 text-sm font-medium text-stone-900">{{ $report->category->name }}</dd>
                         </div>
+                        @if ($report->brand)
+                            <div>
+                                <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">{{ __('Merek') }}</dt>
+                                <dd class="mt-1 text-sm font-medium text-stone-900">{{ $report->brand }}</dd>
+                            </div>
+                        @endif
+                        @if ($report->color)
+                            <div>
+                                <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">{{ __('Warna') }}</dt>
+                                <dd class="mt-1 text-sm font-medium text-stone-900">{{ $report->color }}</dd>
+                            </div>
+                        @endif
                         <div>
                             <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">{{ __('Lokasi') }}</dt>
                             <dd class="mt-1 text-sm font-medium text-stone-900">
@@ -197,16 +216,12 @@
                 </div>
             @endif
 
-            @php
-                $approvedClaim = $report->claims->firstWhere('status', \App\Enums\ClaimStatus::Approved);
-            @endphp
-
-            @if ($approvedClaim && $report->status === \App\Enums\ReportStatus::Published)
+            @if ($report->type === \App\Enums\ReportType::Found && $report->status === \App\Enums\ReportStatus::Published)
                 <div class="card flex flex-wrap items-center justify-between gap-4 border-sky-200/80 p-6">
                     <div>
                         <h3 class="text-sm font-semibold text-stone-900">{{ __('Konfirmasi Serah Terima Barang') }}</h3>
                         <p class="mt-1 text-sm text-stone-600">
-                            {{ __('Klaim oleh :nama sudah disetujui. Konfirmasi jika barang telah diserahkan.', ['nama' => $approvedClaim->claimant->name]) }}
+                            {{ __('Tandai laporan ini sudah dikembalikan setelah barang diserahkan kepada pemiliknya.') }}
                         </p>
                     </div>
                     <form method="POST" action="{{ route('admin.reports.return', $report) }}">
@@ -217,6 +232,26 @@
                     </form>
                 </div>
             @endif
+
+            <div class="card border-rose-200/70 p-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-sm font-semibold text-stone-900">{{ __('Hapus Barang') }}</h3>
+                        <p class="mt-1 max-w-xl text-sm text-stone-600">
+                            {{ __('Barang akan dihapus dari daftar dan pelapor akan menerima notifikasi. Tindakan ini tidak dapat dibatalkan.') }}
+                        </p>
+                    </div>
+
+                    <form method="POST" action="{{ route('admin.reports.destroy', $report) }}"
+                          onsubmit="return confirm('{{ __('Hapus barang ini? Tindakan ini tidak dapat dibatalkan.') }}')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger">
+                            {{ __('Hapus Barang') }}
+                        </button>
+                    </form>
+                </div>
+            </div>
 
             @if ($activityLogs->isNotEmpty())
                 <div class="card overflow-hidden">

@@ -1,18 +1,4 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <span class="eyebrow">{{ __('Ringkasan akun') }}</span>
-                <h2 class="mt-1 font-display text-2xl tracking-tight text-stone-900">
-                    {{ __('Dashboard') }}
-                </h2>
-            </div>
-            <span class="badge bg-white text-stone-700 ring-1 ring-inset ring-stone-200/80">
-                {{ Auth::user()->role->label() }}
-            </span>
-        </div>
-    </x-slot>
-
     <div class="page-shell space-y-6 py-8 sm:py-10">
         <div class="card overflow-hidden">
             <div class="relative bg-gradient-to-br from-cream-50 via-white to-clay-50 p-6 sm:p-8">
@@ -67,7 +53,7 @@
                     </svg>
                 </span>
                 <h3 class="mt-4 text-sm font-semibold text-stone-900">{{ __('Notifikasi') }}</h3>
-                <p class="mt-1.5 text-sm leading-relaxed text-stone-600">{{ __('Pembaruan status laporan dan klaim Anda.') }}</p>
+                <p class="mt-1.5 text-sm leading-relaxed text-stone-600">{{ __('Pembaruan status laporan Anda.') }}</p>
                 <span class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-clay-700 transition group-hover:gap-2">
                     {{ __('Buka') }} <span aria-hidden="true">→</span>
                 </span>
@@ -84,7 +70,7 @@
                 <div>
                     <h3 class="text-sm font-semibold text-sage-900">{{ __('Tips singkat') }}</h3>
                     <p class="mt-1 text-sm leading-relaxed text-sage-900/80">
-                        {{ __('Tulis ciri umum di deskripsi publik, lalu simpan detail unik di bagian privat. Cara ini membantu verifikasi klaim tanpa membocorkan informasi sensitif.') }}
+                        {{ __('Tulis ciri umum di deskripsi publik, lalu simpan detail unik di bagian privat. Cara ini membantu verifikasi kepemilikan tanpa membocorkan informasi sensitif.') }}
                     </p>
                 </div>
             </div>

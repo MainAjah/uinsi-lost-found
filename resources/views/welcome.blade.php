@@ -1,14 +1,9 @@
 <x-public-layout>
     <section class="relative overflow-hidden">
-        <div class="page-shell pb-16 pt-12 sm:pt-16 lg:pb-24 lg:pt-20">
-            <div class="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
+        <div class="page-shell pb-12 pt-3 sm:pt-4 lg:pb-16 lg:pt-6">
+<div class="grid items-start gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:pt-6">
                 <div>
-                    <span class="inline-flex items-center gap-2 rounded-full border border-clay-200/70 bg-white/70 px-3.5 py-1.5 text-xs font-semibold text-clay-800 shadow-sm backdrop-blur">
-                        <span class="inline-block h-1.5 w-1.5 rounded-full bg-sage-500"></span>
-                        {{ __('UIN Sultan Aji Muhammad Idris Samarinda') }}
-                    </span>
-
-                    <h1 class="mt-6 text-balance font-display text-[2.6rem] leading-[1.05] tracking-tight text-stone-900 sm:text-5xl lg:text-[3.4rem]">
+                    <h1 class="text-balance font-display text-[2.6rem] leading-[1.05] tracking-tight text-stone-900 sm:text-5xl lg:text-[3.4rem]">
                         {{ __('Barang hilang,') }}
                         <span class="relative whitespace-nowrap text-clay-700">
                             {{ __('ketemu lagi') }}
@@ -19,42 +14,19 @@
                         {{ __('di kampus.') }}
                     </h1>
 
-                    <p class="mt-6 max-w-xl text-[15px] leading-relaxed text-stone-600 sm:text-base">
-                        {{ __('Cari barang yang hilang atau temuan di lingkungan kampus UINSI. Semua laporan melalui tinjauan admin dan data sensitif pelapor dijaga tetap privat.') }}
+                    <p dir="rtl" lang="ar" class="mt-10 text-left font-arabic text-x2 leading-loose text-stone-500 sm:text-2xl">
+                        إِنَّ اللّٰهَ يَأْمُرُكُمْ أَنْ تُؤَدُّوا الْأَمٰنٰتِ إِلٰٓى أَهْلِهَا
+                    </p>
+                    <p class="mt-4 max-w-xl text-[11px] leading-relaxed text-stone-500">
+                        <span class="block font-semibold">QS. An-Nisa: 58</span>
+                        Sesungguhnya Allah menyuruh kamu menyampaikan amanat kepada yang berhak menerimanya.
                     </p>
 
-                    <form method="GET" action="{{ route('home') }}#laporan-terbaru" class="mt-8">
-                        <div class="relative">
-                            <svg class="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
-                            </svg>
-                            <input type="text"
-                                   name="q"
-                                   placeholder="{{ __('Cari nama barang, ciri umum, atau lokasi...') }}"
-                                   class="field mt-0 h-14 w-full rounded-full border-stone-200 bg-white/85 py-0 ps-12 pe-28 text-sm shadow-soft focus:border-clay-300 focus:ring-4 focus:ring-clay-100 sm:pe-36">
-                            <button type="submit" class="btn btn-primary absolute right-1.5 top-1.5 h-11 px-4 sm:px-5">
-                                {{ __('Cari') }}
-                            </button>
-                        </div>
-                    </form>
+                    <div class="mt-8 flex flex-wrap gap-2.5">
 
-                    <div class="mt-5 flex flex-wrap items-center gap-2.5">
-                        <a href="#laporan-terbaru" class="btn btn-secondary btn-sm">
-                            {{ __('Jelajahi laporan') }}
-                        </a>
-                        @auth
-                            <a href="{{ route('reports.create', ['type' => 'lost']) }}" class="btn btn-dark btn-sm">
-                                {{ __('Laporkan barang hilang') }}
-                            </a>
-                            <a href="{{ route('reports.create', ['type' => 'found']) }}" class="btn btn-secondary btn-sm">
-                                {{ __('Laporkan temuan') }}
-                            </a>
-                        @else
-                            <a href="{{ route('register') }}" class="btn btn-dark btn-sm">
-                                {{ __('Mulai melapor') }}
-                            </a>
-                        @endauth
-                    </div>
+    <a href="#laporan-terbaru" class="btn btn-secondary btn-sm">Lihat Barang</a>
+    <a href="{{ route('reports.create') }}" class="btn btn-primary btn-sm">Buat Laporan</a>
+    </div>
 
                     <div class="mt-8 flex flex-wrap gap-x-6 gap-y-2.5 text-xs text-stone-500">
                         <span class="inline-flex items-center gap-1.5">
@@ -72,47 +44,42 @@
                     </div>
                 </div>
 
-                <div class="relative mx-auto hidden w-full max-w-md lg:block" aria-hidden="true">
-                    <div class="absolute -inset-8 rounded-[3rem] bg-clay-200/35 blur-3xl"></div>
+@php
+// x, y = titik TENGAH barang (persen dari area gambar), w = lebar
+$heroItems = [
+    ['file' => 'wallet.png', 'x' => '12%', 'y' => '43%', 'w' => '32%', 'rotate' => '-18deg', 'delay' => 500,  'float' => '6.4s', 'floatDelay' => '1.1s'],
+    ['file' => 'hoodie.png', 'x' => '47%', 'y' => '21%', 'w' => '34%', 'rotate' => '0deg',   'delay' => 650,  'float' => '5.6s', 'floatDelay' => '1.3s'],
+    ['file' => 'book.png',   'x' => '81%', 'y' => '22%', 'w' => '26%', 'rotate' => '30deg',  'delay' => 800,  'float' => '6.2s', 'floatDelay' => '1.5s'],
+    ['file' => 'phone.png',  'x' => '88%', 'y' => '57%', 'w' => '28%', 'rotate' => '0deg',   'delay' => 950,  'float' => '5.1s', 'floatDelay' => '1.7s'],
+    ['file' => 'key.png',    'x' => '44%', 'y' => '57%', 'w' => '21%', 'rotate' => '-30deg', 'delay' => 1100, 'float' => '5.9s', 'floatDelay' => '1.9s'],
+];
+@endphp
 
-                    <div class="relative overflow-hidden rounded-[2.25rem] border border-white/70 bg-gradient-to-br from-white/90 via-cream-50/90 to-clay-50/80 p-7 shadow-lift backdrop-blur">
-                        <div class="flex items-center justify-between">
-                            <span class="eyebrow">{{ __('Pusat Barang Kampus') }}</span>
-                            <span class="badge bg-sage-100 text-sage-800 ring-1 ring-inset ring-sage-200/70">
-                                <span class="inline-block h-1.5 w-1.5 rounded-full bg-current opacity-70"></span>
-                                {{ __('Aktif') }}
-                            </span>
-                        </div>
+<div class="hero-motion relative mx-auto w-full max-w-[28rem]" aria-hidden="true">
+    <div class="pointer-events-none absolute inset-8 rounded-full bg-clay-200/35 blur-3xl"></div>
 
-                        <div class="relative mx-auto mt-8 flex h-56 w-56 items-center justify-center">
-                            <span class="absolute inset-0 rounded-full border border-dashed border-clay-200"></span>
-                            <span class="absolute inset-7 rounded-full border border-clay-200/70"></span>
-                            <span class="absolute inset-14 rounded-full bg-clay-100/70"></span>
-                            <span class="relative flex h-20 w-20 items-center justify-center rounded-[1.75rem] bg-clay-600 text-white shadow-lg shadow-clay-900/20">
-                                <x-application-logo class="h-10 w-10" />
-                            </span>
+    <div class="relative aspect-[7/6] w-full">
 
-                            <span class="absolute left-0 top-8 rounded-full border border-stone-200/80 bg-white px-3 py-1.5 text-[11px] font-semibold text-clay-800 shadow-sm">{{ __('Hilang') }}</span>
-                            <span class="absolute bottom-6 right-0 rounded-full border border-sage-200/80 bg-sage-50 px-3 py-1.5 text-[11px] font-semibold text-sage-800 shadow-sm">{{ __('Ditemukan') }}</span>
-                            <span class="absolute -right-2 top-4 rounded-full border border-stone-200/80 bg-white px-3 py-1.5 text-[11px] font-semibold text-stone-700 shadow-sm">{{ __('Klaim aman') }}</span>
-                        </div>
+        {{-- KOTAK --}}
+        <div class="absolute z-0" style="left: 54%; top: 76%; width: 58%;">
+            <img src="{{ asset('image/hero/box.png') }}" alt=""
+                 class="w-full drop-shadow-[0_24px_36px_rgba(68,52,39,0.22)]"
+                 style="transform: translate(-50%, -50%);">
+        </div>
 
-                        <div class="mt-7 grid grid-cols-3 gap-2 text-center">
-                            <div class="rounded-xl bg-white/70 px-2 py-2.5 ring-1 ring-stone-200/60">
-                                <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-500">{{ __('Cari') }}</p>
-                                <p class="mt-1 text-xs font-medium text-stone-800">{{ __('Cepat') }}</p>
-                            </div>
-                            <div class="rounded-xl bg-white/70 px-2 py-2.5 ring-1 ring-stone-200/60">
-                                <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-500">{{ __('Klaim') }}</p>
-                                <p class="mt-1 text-xs font-medium text-stone-800">{{ __('Privat') }}</p>
-                            </div>
-                            <div class="rounded-xl bg-white/70 px-2 py-2.5 ring-1 ring-stone-200/60">
-                                <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-500">{{ __('Status') }}</p>
-                                <p class="mt-1 text-xs font-medium text-stone-800">{{ __('Jelas') }}</p>
-                            </div>
-                        </div>
-                    </div>
+        {{-- BARANG --}}
+        @foreach ($heroItems as $item)
+            <div class="absolute z-10 keluar-box"
+                 style="left: {{ $item['x'] }}; top: {{ $item['y'] }}; width: {{ $item['w'] }}; animation-delay: {{ $item['delay'] }}ms;">
+                <div style="transform: translate(-50%, -50%) rotate({{ $item['rotate'] }});">
+                    <img src="{{ asset('image/hero/'.$item['file']) }}" alt=""
+                         class="w-full animate-float drop-shadow-[0_10px_16px_rgba(68,52,39,0.28)]"
+                         style="animation-duration: {{ $item['float'] }}; animation-delay: {{ $item['floatDelay'] }};">
                 </div>
+            </div>
+        @endforeach
+    </div>
+</div>
             </div>
         </div>
     </section>
@@ -137,9 +104,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                     </svg>
                 </span>
-                <h2 class="mt-4 text-sm font-semibold text-stone-900">{{ __('Klaim dengan aman') }}</h2>
+                <h2 class="mt-4 text-sm font-semibold text-stone-900">{{ __('Ambil di pusat pengumpulan') }}</h2>
                 <p class="mt-1.5 text-sm leading-relaxed text-stone-600">
-                    {{ __('Bukti kepemilikan hanya dilihat oleh admin, tidak pernah tampil publik.') }}
+                    {{ __('Datang ke pusat pengumpulan barang dan jelaskan detail serta kronologi barang Anda.') }}
                 </p>
             </div>
 
@@ -166,41 +133,29 @@
             </div>
         </div>
 
-        @php($hasActiveFilters = collect($filters)->filter()->isNotEmpty())
+        @php($hasActiveFilters = collect($filters)->filter(fn ($value) => filled($value))->isNotEmpty())
+
         <form method="GET" action="{{ route('home') }}#laporan-terbaru"
-              class="mt-5 rounded-2xl border border-stone-200/70 bg-white/80 p-3 shadow-sm">
-            <div class="mb-2 flex items-center gap-1.5 text-xs font-semibold text-stone-700">
-                <svg class="h-3.5 w-3.5 text-clay-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" />
-                </svg>
-                {{ __('Saring laporan') }}
-            </div>
-            <div class="grid items-end gap-2 sm:grid-cols-3 lg:grid-cols-5">
+              class="mt-6 rounded-2xl border border-stone-200/70 bg-white/80 p-4 shadow-sm">
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto] lg:items-end">
                 <div>
-                    <label for="home_q" class="block text-[11px] font-medium text-stone-500">{{ __('Kata Kunci') }}</label>
+                    <label for="home_q" class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-500">{{ __('Nama barang') }}</label>
                     <input id="home_q" name="q" type="text" value="{{ $filters['q'] ?? '' }}"
-                           placeholder="{{ __('Barang / lokasi') }}"
-                           class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-800 focus:border-clay-400 focus:outline-none focus:ring-1 focus:ring-clay-400" />
+                           placeholder="{{ __('mis. dompet, helm') }}"
+                           class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-800 focus:border-clay-400 focus:outline-none focus:ring-1 focus:ring-clay-400" />
                 </div>
 
                 <div>
-                    <label for="home_type" class="block text-[11px] font-medium text-stone-500">{{ __('Jenis') }}</label>
-                    <select id="home_type" name="type"
-                            class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-800 focus:border-clay-400 focus:outline-none focus:ring-1 focus:ring-clay-400">
-                        <option value="">{{ __('Semua') }}</option>
-                        @foreach (\App\Enums\ReportType::cases() as $type)
-                            <option value="{{ $type->value }}" @selected(($filters['type'] ?? '') === $type->value)>
-                                {{ $type->label() }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <label for="home_date" class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-500">{{ __('Tanggal') }}</label>
+                    <input id="home_date" name="date" type="date" value="{{ $filters['date'] ?? '' }}"
+                           class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-800 focus:border-clay-400 focus:outline-none focus:ring-1 focus:ring-clay-400" />
                 </div>
 
                 <div>
-                    <label for="home_location" class="block text-[11px] font-medium text-stone-500">{{ __('Lokasi') }}</label>
+                    <label for="home_location" class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-500">{{ __('Lokasi') }}</label>
                     <select id="home_location" name="location_id"
-                            class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-800 focus:border-clay-400 focus:outline-none focus:ring-1 focus:ring-clay-400">
-                        <option value="">{{ __('Semua') }}</option>
+                            class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-800 focus:border-clay-400 focus:outline-none focus:ring-1 focus:ring-clay-400">
+                        <option value="">{{ __('Semua lokasi') }}</option>
                         @foreach ($locations as $location)
                             <option value="{{ $location->id }}" @selected((string) ($filters['location_id'] ?? '') === (string) $location->id)>
                                 {{ $location->name }}
@@ -209,19 +164,13 @@
                     </select>
                 </div>
 
-                <div>
-                    <label for="home_date" class="block text-[11px] font-medium text-stone-500">{{ __('Tgl') }}</label>
-                    <input id="home_date" name="date" type="date" value="{{ $filters['date'] ?? '' }}"
-                           class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-2 py-1.5 text-xs text-stone-800 focus:border-clay-400 focus:outline-none focus:ring-1 focus:ring-clay-400" />
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <button type="submit" class="btn btn-primary btn-sm w-full justify-center">
-                        {{ __('Saring') }}
+                <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-1">
+                    <button type="submit" class="btn btn-primary btn-sm justify-center">
+                        {{ __('Filter') }}
                     </button>
                     @if ($hasActiveFilters)
                         <a href="{{ route('home') }}#laporan-terbaru"
-                           class="shrink-0 text-xs font-semibold text-stone-500 hover:text-clay-700">
+                           class="text-xs font-semibold text-stone-500 transition hover:text-clay-700">
                             {{ __('Reset') }}
                         </a>
                     @endif
@@ -229,41 +178,45 @@
             </div>
         </form>
 
-        @if ($latestReports->isEmpty())
-            <div class="card mt-6 p-12 text-center">
-                <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-cream-100 text-clay-400">
-                    <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
-                    </svg>
-                </span>
-                <h3 class="mt-4 font-display text-lg font-semibold text-stone-900">
-                    {{ $hasActiveFilters ? __('Tidak ada laporan yang cocok') : __('Belum ada laporan publik') }}
-                </h3>
-                <p class="mx-auto mt-2 max-w-sm text-sm text-stone-600">
-                    {{ $hasActiveFilters ? __('Coba ubah kata kunci atau reset filter pencarian Anda.') : __('Laporan yang telah diverifikasi admin akan muncul di sini.') }}
-                </p>
-            </div>
-        @else
-            <p class="mt-4 text-xs text-stone-500">
-                {{ __('Menampilkan :dari–:sampai dari :total laporan', [
-                    'dari' => $latestReports->firstItem(),
-                    'sampai' => $latestReports->lastItem(),
-                    'total' => $latestReports->total(),
-                ]) }}
-            </p>
+        <div class="mt-8 grid gap-6 lg:grid-cols-2">
+            @foreach ([
+                ['id' => 'barang-ditemukan', 'title' => __('Barang Ditemukan'), 'reports' => $foundReports],
+                ['id' => 'barang-hilang', 'title' => __('Barang Hilang'), 'reports' => $lostReports],
+            ] as $board)
+                <section id="{{ $board['id'] }}" class="board-frame">
+                    <div class="board-cork">
+                        <div class="flex items-center justify-between gap-3 px-1 pb-3">
+                            <h3 class="font-display text-lg font-semibold text-amber-950">{{ $board['title'] }}</h3>
+                            <span class="rounded-full bg-cream-50/80 px-2.5 py-1 text-[11px] font-semibold text-amber-900 ring-1 ring-amber-900/10">
+                                {{ $board['reports']->count() }}
+                            </span>
+                        </div>
 
-            <div class="mt-3 grid gap-3">
-                @foreach ($latestReports as $report)
-                    <x-public-report-card :report="$report" />
-                @endforeach
-            </div>
-
-            @if ($latestReports->hasPages())
-                <div class="mt-8">
-                    {{ $latestReports->links() }}
-                </div>
-            @endif
-        @endif
+                        <div class="board-scroll">
+                            @if ($board['reports']->isEmpty())
+                                <div class="flex h-full min-h-[12rem] flex-col items-center justify-center rounded-xl border border-dashed border-amber-900/25 bg-cream-50/40 px-5 text-center">
+                                    <svg class="h-7 w-7 text-amber-900/40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                                    </svg>
+                                    <p class="mt-3 text-sm font-semibold text-amber-950">
+                                        {{ $hasActiveFilters ? __('Tidak ada laporan yang cocok') : __('Belum ada laporan') }}
+                                    </p>
+                                    <p class="mt-1 text-xs text-amber-900/70">
+                                        {{ $hasActiveFilters ? __('Coba ubah filter atau reset pencarian.') : __('Laporan yang disetujui admin akan muncul di sini.') }}
+                                    </p>
+                                </div>
+                            @else
+                                <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                    @foreach ($board['reports'] as $report)
+                                        <x-board-card :report="$report" />
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </section>
+            @endforeach
+        </div>
     </section>
 
     <section class="page-shell pb-16 sm:pb-20">
@@ -277,7 +230,7 @@
                 @foreach ([
                     ['no' => '01', 'title' => __('Laporkan'), 'body' => __('Ceritakan barang yang hilang atau temuan beserta ciri umumnya.')],
                     ['no' => '02', 'title' => __('Ditinjau admin'), 'body' => __('Admin memverifikasi laporan sebelum ditampilkan ke publik.')],
-                    ['no' => '03', 'title' => __('Temukan kembali'), 'body' => __('Ajukan klaim dengan bukti privat, lalu sepakati serah terima.')],
+                    ['no' => '03', 'title' => __('Ambil di pusat pengumpulan'), 'body' => __('Datang ke pusat pengumpulan barang dan jelaskan detail serta kronologi barang Anda.')],
                 ] as $step)
                     <div class="relative rounded-2xl border border-stone-200/60 bg-cream-50/80 p-5">
                         <span class="font-display text-3xl text-clay-300">{{ $step['no'] }}</span>

@@ -1,27 +1,4 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <span class="eyebrow">{{ __('Arsip pribadi') }}</span>
-                <h2 class="mt-1 font-display text-2xl tracking-tight text-stone-900">
-                    {{ __('Laporan Saya') }}
-                </h2>
-                <p class="mt-1.5 text-sm text-stone-600">
-                    {{ __('Semua laporan milik Anda, termasuk yang belum disetujui.') }}
-                </p>
-            </div>
-
-            <div class="flex flex-wrap gap-2">
-                <a href="{{ route('reports.create', ['type' => 'lost']) }}" class="btn btn-primary btn-sm">
-                    {{ __('Laporkan Barang Hilang') }}
-                </a>
-                <a href="{{ route('reports.create', ['type' => 'found']) }}" class="btn btn-secondary btn-sm">
-                    {{ __('Laporkan Barang Ditemukan') }}
-                </a>
-            </div>
-        </div>
-    </x-slot>
-
     <div class="page-shell space-y-6 py-8 sm:py-10">
 
         @php

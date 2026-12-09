@@ -23,6 +23,8 @@ class ItemReportFactory extends Factory
             'location_id' => Location::factory(),
             'type' => ReportType::Lost,
             'title' => fake()->words(3, true),
+            'brand' => fake()->optional()->randomElement(['Samsung', 'Eiger', 'Lenovo', 'Honda', 'Faber-Castell']),
+            'color' => fake()->optional()->randomElement(['Hitam', 'Putih', 'Biru', 'Merah', 'Cokelat', 'Abu-abu', 'Hijau']),
             'description' => fake()->paragraph(),
             'private_details' => fake()->sentence(),
             'location_detail' => fake()->optional()->sentence(3),

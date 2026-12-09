@@ -16,7 +16,7 @@
         <div class="relative min-h-screen bg-cream-100">
             <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem] bg-warm-glow-soft"></div>
 
-            @include('layouts.navigation')
+            @include('layouts.partials.header')
 
             @isset($header)
                 <header class="border-b border-stone-200/70 bg-cream-50/60">

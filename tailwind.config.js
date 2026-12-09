@@ -14,6 +14,7 @@ export default {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
                 display: ['Fraunces', 'Georgia', ...defaultTheme.fontFamily.serif],
+                arabic: ['Amiri', 'serif'],
             },
 
             colors: {
@@ -62,6 +63,28 @@ export default {
 
             borderRadius: {
                 '4xl': '2rem',
+            },
+
+            keyframes: {
+                'box-pop': {
+                    '0%': { opacity: '0', transform: 'translateY(18px) scale(0.94)' },
+                    '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                },
+                'item-emerge': {
+                    '0%': { opacity: '0', transform: 'translateY(64px) scale(0.6)' },
+                    '72%': { opacity: '1' },
+                    '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                },
+                float: {
+                    '0%, 100%': { transform: 'translateY(0) rotate(0deg)' },
+                    '50%': { transform: 'translateY(-8px) rotate(1.5deg)' },
+                },
+            },
+
+            animation: {
+                'box-pop': 'box-pop 0.7s cubic-bezier(0.22, 1, 0.36, 1) both',
+                'item-emerge': 'item-emerge 0.8s cubic-bezier(0.22, 1, 0.36, 1) both',
+                float: 'float 6s ease-in-out infinite',
             },
         },
     },

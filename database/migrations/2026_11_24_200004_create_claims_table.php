@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\ClaimStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -22,7 +21,7 @@ return new class extends Migration
             // Berkas bukti disimpan di disk privat, bukan disk publik.
             $table->string('evidence_file_path', 255)->nullable();
 
-            $table->string('status', 20)->default(ClaimStatus::Submitted->value);
+            $table->string('status', 20)->default('submitted');
 
             // Wajib diisi admin saat menolak atau meminta informasi tambahan.
             $table->text('admin_note')->nullable();

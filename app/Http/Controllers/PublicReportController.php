@@ -3,34 +3,38 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ReportStatus;
+use App\Enums\ReportType;
 use App\Http\Requests\PublicReportFilterRequest;
 use App\Models\ItemReport;
 use App\Models\Location;
 use App\Support\ReportMatchService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class PublicReportController extends Controller
 {
-    public function home(PublicReportFilterRequest $request): View
+    public function home(PublicReportFilterRequest $request): View|RedirectResponse
     {
+        if ($request->user()?->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
         $filters = $request->validated();
 
-        $query = ItemReport::query()
-            ->publiclyVisible()
-            ->with(['category', 'location']);
-
+        $query = ItemReport::query()->publiclyVisible();
         $this->applyFilters($query, $filters);
 
-        $latestReports = $query
+        $reports = fn (ReportType $type) => (clone $query)
+            ->where('type', $type->value)
             ->latest('incident_date')
             ->latest('id')
-            ->paginate(9)
-            ->withQueryString()
-            ->fragment('laporan-terbaru');
+            ->limit(60)
+            ->get();
 
         return view('welcome', [
-            'latestReports' => $latestReports,
+            'foundReports' => $reports(ReportType::Found),
+            'lostReports' => $reports(ReportType::Lost),
             'filters' => $filters,
             'locations' => Location::query()->where('is_active', true)->orderBy('name')->get(),
         ]);
@@ -38,6 +42,9 @@ class PublicReportController extends Controller
 
     /**
      * Terapkan pencarian kata kunci dan filter publik tanpa menyentuh field privat.
+     *
+     * Pencarian hanya mencocokkan nama barang. Merek, warna, deskripsi, dan
+     * detail lain sengaja tidak ikut dicari karena hanya boleh dilihat admin.
      *
      * @param  Builder<ItemReport>  $query
      * @param  array<string, mixed>  $filters
@@ -52,19 +59,7 @@ class PublicReportController extends Controller
             $keyword = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim((string) $filters['q']));
             $like = "%{$keyword}%";
 
-            $query->where(function ($sub) use ($like): void {
-                $sub->whereRaw("title LIKE ? ESCAPE '!'", [$like])
-                    ->orWhereRaw("description LIKE ? ESCAPE '!'", [$like])
-                    ->orWhereRaw("location_detail LIKE ? ESCAPE '!'", [$like]);
-            });
-        }
-
-        if (! empty($filters['type'])) {
-            $query->where('type', $filters['type']);
-        }
-
-        if (! empty($filters['category_id'])) {
-            $query->where('category_id', (int) $filters['category_id']);
+            $query->whereRaw("title LIKE ? ESCAPE '!'", [$like]);
         }
 
         if (! empty($filters['location_id'])) {
@@ -85,13 +80,8 @@ class PublicReportController extends Controller
 
         $report->load(['category', 'location']);
 
-        $existingClaim = auth()->check()
-            ? $report->claims()->where('claimant_id', auth()->id())->first()
-            : null;
-
         return view('public.reports.show', [
             'report' => $report,
-            'existingClaim' => $existingClaim,
             'matches' => $matcher->recommendFor($report),
         ]);
     }

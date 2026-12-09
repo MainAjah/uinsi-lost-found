@@ -2,7 +2,7 @@
     <div class="mb-6">
         <span class="eyebrow">{{ __('Masuk') }}</span>
         <h1 class="mt-2 font-display text-2xl tracking-tight text-stone-900">{{ __('Selamat datang kembali') }}</h1>
-        <p class="mt-1.5 text-sm text-stone-600">{{ __('Masuk untuk memantau laporan dan klaim Anda.') }}</p>
+        <p class="mt-1.5 text-sm text-stone-600">{{ __('Masuk untuk memantau laporan Anda.') }}</p>
     </div>
 
     <!-- Session Status -->

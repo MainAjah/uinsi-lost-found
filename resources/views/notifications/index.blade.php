@@ -1,27 +1,4 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <span class="eyebrow">{{ __('Kotak masuk') }}</span>
-                <h2 class="mt-1 font-display text-2xl tracking-tight text-stone-900">
-                    {{ __('Notifikasi') }}
-                </h2>
-                <p class="mt-1.5 text-sm text-stone-600">
-                    {{ __(':jumlah belum dibaca', ['jumlah' => $unreadCount]) }}
-                </p>
-            </div>
-
-            @if ($unreadCount > 0)
-                <form method="POST" action="{{ route('notifications.read-all') }}">
-                    @csrf
-                    <button type="submit" class="btn btn-secondary btn-sm">
-                        {{ __('Tandai Semua Dibaca') }}
-                    </button>
-                </form>
-            @endif
-        </div>
-    </x-slot>
-
     <div class="page-shell py-8 sm:py-10">
         <div class="mx-auto max-w-4xl space-y-6">
             @if ($notifications->isEmpty())
@@ -33,7 +10,7 @@
                     </span>
                     <h3 class="mt-4 font-display text-lg font-semibold text-stone-900">{{ __('Belum ada notifikasi') }}</h3>
                     <p class="mx-auto mt-2 max-w-sm text-sm text-stone-600">
-                        {{ __('Pembaruan status laporan dan klaim akan muncul di sini.') }}
+                        {{ __('Pembaruan status laporan akan muncul di sini.') }}
                     </p>
                 </div>
             @else

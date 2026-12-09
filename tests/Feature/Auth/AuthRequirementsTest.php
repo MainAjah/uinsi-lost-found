@@ -25,11 +25,11 @@ class AuthRequirementsTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_authenticated_user_can_open_dashboard(): void
+    public function test_legacy_dashboard_redirects_authenticated_user_to_home(): void
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->get('/dashboard')->assertOk();
+        $this->actingAs($user)->get('/dashboard')->assertRedirect(route('home'));
     }
 
     public function test_password_is_stored_as_hash_not_plain_text(): void

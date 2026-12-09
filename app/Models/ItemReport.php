@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\ClaimStatus;
 use App\Enums\ReportStatus;
 use App\Enums\ReportType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,7 +10,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -25,6 +23,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable([
     'type',
     'title',
+    'brand',
+    'color',
     'description',
     'private_details',
     'category_id',
@@ -81,14 +81,6 @@ class ItemReport extends Model
     }
 
     /**
-     * @return HasMany<Claim, $this>
-     */
-    public function claims(): HasMany
-    {
-        return $this->hasMany(Claim::class);
-    }
-
-    /**
      * Hanya laporan yang boleh tampil di halaman publik.
      *
      * @param  Builder<ItemReport>  $query
@@ -101,34 +93,31 @@ class ItemReport extends Model
         ));
     }
 
-    public function isOwnedBy(?User $user): bool
+    /**
+     * Barang temuan yang sudah dipublikasikan tetapi belum diambil
+     * selama lebih dari jumlah bulan yang ditentukan.
+     *
+     * @param  Builder<ItemReport>  $query
+     */
+    public function scopeOverdue(Builder $query, int $months = 4): void
     {
-        return $user !== null && $this->user_id === $user->id;
+        $query->where('type', ReportType::Found->value)
+            ->where('status', ReportStatus::Published->value)
+            ->where('incident_date', '<=', now()->subMonths($months)->toDateString());
     }
 
     /**
-     * Laporan dapat diklaim jika berjenis `found`, berstatus `published`,
-     * belum memiliki klaim yang disetujui, bukan milik pengguna yang sama,
-     * dan pengguna belum pernah mengajukan klaim pada laporan ini.
+     * Apakah barang temuan ini sudah lewat batas waktu pengambilan.
      */
-    public function isClaimableBy(?User $user): bool
+    public function isOverdue(int $months = 4): bool
     {
-        if ($this->type !== ReportType::Found || ! $this->status->acceptsClaims()) {
-            return false;
-        }
+        return $this->type === ReportType::Found
+            && $this->status === ReportStatus::Published
+            && $this->incident_date->lte(now()->subMonths($months));
+    }
 
-        if ($this->claims()->where('status', ClaimStatus::Approved->value)->exists()) {
-            return false;
-        }
-
-        if ($user === null) {
-            return true;
-        }
-
-        if ($this->isOwnedBy($user)) {
-            return false;
-        }
-
-        return ! $this->claims()->where('claimant_id', $user->id)->exists();
+    public function isOwnedBy(?User $user): bool
+    {
+        return $user !== null && $this->user_id === $user->id;
     }
 }

@@ -2,9 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\ReportType;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class PublicReportFilterRequest extends FormRequest
 {
@@ -20,8 +18,6 @@ class PublicReportFilterRequest extends FormRequest
     {
         return [
             'q' => ['nullable', 'string', 'max:100'],
-            'type' => ['nullable', Rule::enum(ReportType::class)],
-            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'location_id' => ['nullable', 'integer', 'exists:locations,id'],
             'date' => ['nullable', 'date'],
         ];

@@ -84,6 +84,34 @@ class ItemReportTest extends TestCase
         $this->assertSame(ReportStatus::PendingReview, $foundReport->status);
     }
 
+    public function test_brand_is_optional_validated_and_shown_on_own_report_detail(): void
+    {
+        $user = User::factory()->create();
+        $category = Category::factory()->create(['is_active' => true]);
+        $location = Location::factory()->create(['is_active' => true]);
+
+        $this->actingAs($user)
+            ->post(route('reports.store'), $this->validPayload($category, $location, [
+                'brand' => 'Samsung',
+            ]))
+            ->assertRedirect();
+
+        $report = ItemReport::where('user_id', $user->id)->firstOrFail();
+        $this->assertSame('Samsung', $report->brand);
+
+        $this->actingAs($user)
+            ->get(route('reports.show', $report))
+            ->assertOk()
+            ->assertSee('Merek')
+            ->assertSee('Samsung');
+
+        $this->actingAs($user)
+            ->post(route('reports.store'), $this->validPayload($category, $location, [
+                'brand' => str_repeat('a', 81),
+            ]))
+            ->assertSessionHasErrors(['brand']);
+    }
+
     public function test_pending_review_reports_are_not_publicly_visible(): void
     {
         $user = User::factory()->create();

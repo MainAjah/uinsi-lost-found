@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\ClaimStatus;
 use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Models\Claim;
 use App\Models\ItemReport;
 use Illuminate\Contracts\View\View;
 
@@ -18,14 +16,9 @@ class DashboardController extends Controller
             ->where('status', ReportStatus::PendingReview->value)
             ->count();
 
-        $pendingClaimsCount = Claim::query()
-            ->whereIn('status', [
-                ClaimStatus::Submitted->value,
-                ClaimStatus::UnderReview->value,
-            ])
-            ->count();
-
         $categoriesCount = Category::query()->count();
+
+        $overdueReportsCount = ItemReport::query()->overdue()->count();
 
         $pendingReports = ItemReport::query()
             ->with(['user', 'category', 'location'])
@@ -36,8 +29,8 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', [
             'pendingReportsCount' => $pendingReportsCount,
-            'pendingClaimsCount' => $pendingClaimsCount,
             'categoriesCount' => $categoriesCount,
+            'overdueReportsCount' => $overdueReportsCount,
             'pendingReports' => $pendingReports,
         ]);
     }

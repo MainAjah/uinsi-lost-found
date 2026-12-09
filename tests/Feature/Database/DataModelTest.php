@@ -2,12 +2,10 @@
 
 namespace Tests\Feature\Database;
 
-use App\Enums\ClaimStatus;
 use App\Enums\ReportStatus;
 use App\Enums\ReportType;
 use App\Models\AdminActivityLog;
 use App\Models\Category;
-use App\Models\Claim;
 use App\Models\ItemReport;
 use App\Models\Location;
 use App\Models\Notification;
@@ -37,23 +35,12 @@ class DataModelTest extends TestCase
         $this->assertSame(ReportStatus::PendingReview, $report->status);
     }
 
-    public function test_user_has_many_reports_and_claims(): void
+    public function test_user_has_many_reports(): void
     {
         $user = User::factory()->create();
         $report = ItemReport::factory()->create(['user_id' => $user->id]);
-        $claim = Claim::factory()->create(['claimant_id' => $user->id]);
 
         $this->assertTrue($user->itemReports->contains($report));
-        $this->assertTrue($user->claims->contains($claim));
-    }
-
-    public function test_claim_relations_are_correct(): void
-    {
-        $claim = Claim::factory()->create();
-
-        $this->assertInstanceOf(ItemReport::class, $claim->itemReport);
-        $this->assertInstanceOf(User::class, $claim->claimant);
-        $this->assertSame(ClaimStatus::Submitted, $claim->status);
     }
 
     public function test_private_fields_are_hidden_from_serialization(): void
@@ -62,19 +49,10 @@ class DataModelTest extends TestCase
             'private_details' => 'Nomor seri RAHASIA-123',
         ]);
 
-        $claim = Claim::factory()->create([
-            'ownership_evidence' => 'Foto struk RAHASIA',
-            'admin_note' => 'Catatan admin RAHASIA',
-        ]);
-
         $reportJson = $report->toArray();
-        $claimJson = $claim->toArray();
 
         $this->assertArrayNotHasKey('private_details', $reportJson);
-        $this->assertArrayNotHasKey('ownership_evidence', $claimJson);
-        $this->assertArrayNotHasKey('admin_note', $claimJson);
         $this->assertStringNotContainsString('RAHASIA', json_encode($reportJson));
-        $this->assertStringNotContainsString('RAHASIA', json_encode($claimJson));
     }
 
     public function test_status_cannot_be_mass_assigned_on_report(): void
@@ -93,38 +71,6 @@ class DataModelTest extends TestCase
 
         $this->assertSame(ReportStatus::PendingReview, $report->fresh()->status);
         $this->assertNull($report->fresh()->reviewed_by);
-    }
-
-    public function test_status_cannot_be_mass_assigned_on_claim(): void
-    {
-        $claimant = User::factory()->create();
-
-        $claim = $claimant->claims()->create([
-            'item_report_id' => ItemReport::factory()->found()->published()->create()->id,
-            'claim_reason' => 'Barang saya',
-            'ownership_evidence' => 'Ada goresan di sudut',
-            'status' => ClaimStatus::Approved->value,
-        ]);
-
-        $this->assertSame(ClaimStatus::Submitted, $claim->fresh()->status);
-    }
-
-    public function test_one_claim_per_user_per_report_is_enforced(): void
-    {
-        $report = ItemReport::factory()->found()->published()->create();
-        $claimant = User::factory()->create();
-
-        Claim::factory()->create([
-            'item_report_id' => $report->id,
-            'claimant_id' => $claimant->id,
-        ]);
-
-        $this->expectException(QueryException::class);
-
-        Claim::factory()->create([
-            'item_report_id' => $report->id,
-            'claimant_id' => $claimant->id,
-        ]);
     }
 
     public function test_publicly_visible_scope_excludes_non_public_statuses(): void

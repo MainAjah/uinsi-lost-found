@@ -64,11 +64,11 @@ class AdminAccessTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $this->actingAs($user)
-            ->get('/dashboard')
+            ->get('/profile')
             ->assertDontSee(route('admin.dashboard'), false);
 
         $this->actingAs($admin)
-            ->get('/dashboard')
+            ->get('/admin')
             ->assertSee(route('admin.dashboard'), false);
     }
 

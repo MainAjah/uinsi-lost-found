@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\ClaimStatus;
 use App\Enums\ReportStatus;
 use App\Enums\ReportType;
 use App\Http\Controllers\Controller;
@@ -19,34 +18,40 @@ class ItemReportModerationController extends Controller
 {
     public function index(Request $request): View
     {
-        $statusFilter = $request->query('status', ReportStatus::PendingReview->value);
+        $statusFilter = $request->query('status', 'all');
 
         $allowedFilters = [
+            'all',
             ReportStatus::PendingReview->value,
             ReportStatus::Published->value,
+            ReportStatus::Returned->value,
             ReportStatus::Rejected->value,
-            'all',
+            'overdue',
         ];
 
         if (! in_array($statusFilter, $allowedFilters, true)) {
-            $statusFilter = ReportStatus::PendingReview->value;
+            $statusFilter = 'all';
         }
 
         $query = ItemReport::query()
             ->with(['user', 'category', 'location'])
             ->latest();
 
-        if ($statusFilter !== 'all') {
+        if ($statusFilter === 'overdue') {
+            $query->overdue();
+        } elseif ($statusFilter !== 'all') {
             $query->where('status', $statusFilter);
         }
 
         $reports = $query->paginate(15)->withQueryString();
 
         $counts = [
+            'all' => ItemReport::count(),
             'pending_review' => ItemReport::where('status', ReportStatus::PendingReview->value)->count(),
             'published' => ItemReport::where('status', ReportStatus::Published->value)->count(),
+            'returned' => ItemReport::where('status', ReportStatus::Returned->value)->count(),
             'rejected' => ItemReport::where('status', ReportStatus::Rejected->value)->count(),
-            'all' => ItemReport::count(),
+            'overdue' => ItemReport::overdue()->count(),
         ];
 
         return view('admin.reports.index', [
@@ -58,7 +63,7 @@ class ItemReportModerationController extends Controller
 
     public function show(ItemReport $report): View
     {
-        $report->load(['user', 'category', 'location', 'reviewer', 'claims.claimant']);
+        $report->load(['user', 'category', 'location', 'reviewer']);
 
         $activityLogs = AdminActivityLog::query()
             ->with('actor')
@@ -171,23 +176,12 @@ class ItemReportModerationController extends Controller
                 ]);
             }
 
-            $approvedClaim = $lockedReport->claims()
-                ->where('status', ClaimStatus::Approved->value)
-                ->lockForUpdate()
-                ->first();
-
-            if ($approvedClaim === null) {
-                throw ValidationException::withMessages([
-                    'status' => __('Serah terima hanya dapat dikonfirmasi setelah ada klaim yang disetujui.'),
-                ]);
-            }
-
             $lockedReport->status = ReportStatus::Returned;
             $lockedReport->save();
 
             AdminActivityLog::record($admin, 'report.returned', $lockedReport, [
-                'approved_claim_id' => $approvedClaim->id,
-                'claimant_id' => $approvedClaim->claimant_id,
+                'title' => $lockedReport->title,
+                'type' => $lockedReport->type->value,
             ]);
 
             Notification::forceCreate([
@@ -195,17 +189,35 @@ class ItemReportModerationController extends Controller
                 'title' => __('Barang Telah Dikembalikan'),
                 'body' => __('Serah terima barang ":judul" telah dikonfirmasi admin.', ['judul' => $lockedReport->title]),
             ]);
-
-            Notification::forceCreate([
-                'user_id' => $approvedClaim->claimant_id,
-                'title' => __('Serah Terima Selesai'),
-                'body' => __('Pengembalian barang ":judul" telah dicatat selesai oleh admin.', ['judul' => $lockedReport->title]),
-            ]);
         });
 
         return redirect()
             ->route('admin.reports.show', $report)
             ->with('status', 'report-returned');
+    }
+
+    public function destroy(Request $request, ItemReport $report): RedirectResponse
+    {
+        $admin = $request->user();
+
+        DB::transaction(function () use ($report, $admin): void {
+            AdminActivityLog::record($admin, 'report.deleted', $report, [
+                'title' => $report->title,
+                'type' => $report->type->value,
+            ]);
+
+            Notification::forceCreate([
+                'user_id' => $report->user_id,
+                'title' => __('Laporan Dihapus'),
+                'body' => __('Laporan ":judul" telah dihapus oleh admin.', ['judul' => $report->title]),
+            ]);
+
+            $report->delete();
+        });
+
+        return redirect()
+            ->route('admin.reports.index')
+            ->with('status', 'report-deleted');
     }
 
     private function ensurePendingReview(ItemReport $report): void

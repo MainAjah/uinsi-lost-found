@@ -101,7 +101,7 @@ class ReportMatchTest extends TestCase
             ->get(route('reports.show', $lost))
             ->assertOk()
             ->assertSee('Kemungkinan Kecocokan')
-            ->assertSee('bukan kepastian kecocokan')
+            ->assertSee('hanya menampilkan nama dan gambar barang')
             ->assertSee($found->title);
     }
 }

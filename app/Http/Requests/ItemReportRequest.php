@@ -23,6 +23,8 @@ abstract class ItemReportRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:150'],
+            'brand' => ['nullable', 'string', 'max:80'],
+            'color' => ['nullable', 'string', 'max:40'],
             'category_id' => [
                 'required',
                 'integer',

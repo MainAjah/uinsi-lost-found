@@ -1,7 +1,7 @@
 # Skenario Presentasi / Demo
 
 Durasi target: **10–15 menit**. Alur: registrasi/login → buat laporan → moderasi →
-pencarian → klaim → verifikasi → pengembalian.
+pencarian → petunjuk pengambilan → pengembalian.
 
 ## Persiapan 10 menit sebelum presentasi
 
@@ -22,7 +22,7 @@ pencarian → klaim → verifikasi → pengembalian.
    - **Jendela 2 (incognito/private)**: pengguna.
 4. Siapkan akun dari `docs/AKUN_DEMO.md`. Password hanya ada di `.env` lokal;
    jangan tampilkan di layar atau slide.
-5. Pastikan data demo berlabel `[DEMO]` sudah ada: 7 laporan, 3 klaim, 5 notifikasi.
+5. Pastikan data demo berlabel `[DEMO]` sudah ada: 7 laporan dan 3 notifikasi.
 6. Uji sekali alur utama; jangan melakukan demo pertama kali di depan penguji.
 
 Jika proyek dijalankan di komputer lain, ikuti `README.md` lebih dulu.
@@ -66,30 +66,20 @@ alasan penolakan hanya terlihat pelapor.
 3. Filter jenis **Ditemukan**, kategori, dan lokasi.
 4. Tunjukkan bahwa detail privat dan identitas pelapor tidak pernah muncul.
 
-### 5. Klaim (2 menit)
+### 5. Petunjuk pengambilan (1–2 menit)
 
 1. Buka detail laporan **barang ditemukan** milik pengguna lain
    (contoh data demo: `[DEMO] Powerbank Hitam`).
-2. Klik **Ajukan Klaim Kepemilikan**.
-3. Isi alasan dan ciri khusus; lampirkan bukti bila ada.
-4. Kirim. Tunjukkan status **Diajukan** di **Klaim Saya**.
-5. Jelaskan aturan: tidak bisa klaim laporan sendiri, satu klaim per laporan,
-   bukti bersifat privat.
+2. Klik foto barang.
+3. Tunjukkan petunjuk: datang ke pusat pengumpulan barang dan jelaskan detail
+   serta kronologinya.
+4. Jelaskan bahwa foto asli dan detail barang hanya terlihat oleh admin.
 
-### 6. Verifikasi klaim (2 menit)
-
-1. Di jendela admin, buka **Admin → Klaim**.
-2. Buka klaim baru → **Tandai Sedang Ditinjau**.
-3. Tunjukkan pilihan **Minta Informasi Tambahan** (isi catatan).
-4. Kembali ke pengguna: status berubah dan ada notifikasi.
-5. Di admin, klik **Setujui**.
-6. Tunjukkan klaim lain pada laporan yang sama otomatis ditolak (jika ada).
-
-### 7. Pengembalian (1 menit)
+### 6. Pengembalian (1 menit)
 
 1. Di admin, buka detail laporan barang ditemukan.
 2. Klik **Tandai Sudah Dikembalikan**.
-3. Tunjukkan status laporan berubah dan kedua pihak menerima notifikasi.
+3. Tunjukkan status laporan berubah dan pelapor menerima notifikasi.
 4. Tutup dengan ringkasan: moderasi berlapis, data privat terlindungi, jejak audit tercatat.
 
 ## Skenario cadangan (bila waktu/teknis terbatas)
@@ -107,7 +97,7 @@ Jika koneksi atau browser bermasalah:
 | Apakah data ini nyata? | Tidak. Semua data demo berlabel `[DEMO]` dan fiktif. |
 | Di mana password demo? | Di `.env` lokal, tidak di-commit. Lihat `docs/AKUN_DEMO.md`. |
 | Apakah detail privat bocor? | Tidak. Field privat disembunyikan dari serialisasi dan hanya untuk pemilik/admin. |
-| Bagaimana mencegah klaim ganda? | Unique index per pengguna per laporan, dan satu klaim disetujui per laporan. |
+| Bagaimana cara mengambil barang? | Datang ke pusat pengumpulan barang dan jelaskan detail serta kronologinya kepada admin. |
 | Bagaimana jika dua admin memoderasi bersamaan? | Transaksi + `lockForUpdate` + pemeriksaan ulang status. |
 | Apakah bisa diakses tanpa login? | Hanya halaman publik dan autentikasi. Area pengguna dan admin wajib login. |
 

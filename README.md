@@ -6,8 +6,8 @@ UIN Sultan Aji Muhammad Idris Samarinda (UINSI).
 **Kelompok 2 — Manajemen Proyek Sistem Informasi**
 
 Aplikasi web Laravel + Blade + Tailwind CSS untuk:
-melaporkan barang, moderasi admin, pencarian publik, klaim kepemilikan,
-notifikasi in-app, dan pencatatan serah terima barang.
+melaporkan barang, moderasi admin, pencarian publik, notifikasi in-app,
+dan pencatatan serah terima barang.
 
 > Status: seluruh tahap 0–12 selesai untuk keperluan akademik/demo.
 > Aplikasi ini **belum** dideploy ke produksi dan belum melalui pengujian beban.
@@ -46,29 +46,22 @@ notifikasi in-app, dan pencatatan serah terima barang.
 - Membuat, melihat, mengubah, dan menghapus laporan **selama masih Menunggu Review**.
 - Foto laporan (JPG/PNG/WebP, maksimal 2 MB) dengan pembersihan metadata EXIF.
 - Detail privat laporan yang hanya terlihat pelapor dan admin.
-- Mengajukan klaim kepemilikan pada laporan barang ditemukan.
-- Melampirkan bukti klaim (JPG/PNG/WebP/PDF, maksimal 2 MB) pada penyimpanan privat.
-- Memantau status klaim dan memperbarui klaim saat diminta informasi tambahan.
-- Notifikasi in-app (laporan dimoderasi, klaim ditinjau/disetujui/ditolak, serah terima).
+- Petunjuk pengambilan barang ditemukan melalui pusat pengumpulan barang.
+- Notifikasi in-app saat laporan dimoderasi atau barang sudah dikembalikan.
 - Ubah profil, ubah password, dan hapus akun.
 
 ### Admin
 
-- Dashboard jumlah laporan menunggu review dan klaim aktif.
+- Dashboard jumlah laporan menunggu review dan jumlah kategori.
 - Moderasi laporan: setujui/publikasikan, tolak dengan alasan, tandai sudah dikembalikan.
-- Moderasi klaim: sedang ditinjau, minta informasi tambahan, setujui, tolak.
-- Penolakan otomatis klaim lain saat satu klaim disetujui.
 - Pengelolaan kategori (tambah/ubah/nonaktifkan/hapus bila tidak dipakai).
 - Jejak audit aksi admin yang bersifat append-only.
 
 ### Aturan yang dijaga di backend
 
-- `status` laporan/klaim **tidak fillable** — hanya berubah lewat aksi admin.
-- `user_id` laporan dan `claimant_id` klaim **tidak fillable** — diambil dari sesi login.
-- `private_details`, `ownership_evidence`, `admin_note`, dan berkas bukti **tidak pernah**
-  dikirim ke halaman publik.
-- Satu pengguna hanya boleh punya satu klaim per laporan (unique index).
-- Satu laporan hanya boleh punya satu klaim disetujui.
+- `status` laporan **tidak fillable** — hanya berubah lewat aksi admin.
+- `user_id` laporan **tidak fillable** — diambil dari sesi login.
+- `private_details` **tidak pernah** dikirim ke halaman publik.
 - Moderasi memakai transaksi + `lockForUpdate` + pemeriksaan ulang status.
 - Kategori/lokasi tidak dapat dihapus selama masih dipakai laporan.
 
@@ -165,7 +158,7 @@ Seeder membuat:
 - 2 akun pengguna demo;
 - 7 kategori awal;
 - 8 lokasi kampus awal;
-- 7 laporan fiktif berlabel `[DEMO]`, 3 klaim, 5 notifikasi, dan 3 log audit.
+- 7 laporan fiktif berlabel `[DEMO]`, 3 notifikasi, dan 2 log audit.
 
 Ingin mulai bersih? Gunakan `php artisan migrate:fresh --seed`.
 **Perintah ini menghapus seluruh data** — jangan dipakai pada database berisi data penting.
@@ -233,7 +226,6 @@ Alamat penting:
 | Login | `/login` |
 | Registrasi | `/register` |
 | Dashboard pengguna | `/dashboard` |
-| Klaim saya | `/claims` |
 | Notifikasi | `/notifications` |
 | Area admin | `/admin` |
 
@@ -275,8 +267,7 @@ Panduan lengkap: [`docs/BACKUP_RESTORE.md`](docs/BACKUP_RESTORE.md).
 Ringkasnya, yang perlu dicadangkan:
 
 1. **Database** — `mysqldump` ke folder `backups/` (sudah di-`.gitignore`).
-2. **Berkas upload** — `storage/app/public` (foto laporan) dan
-   `storage/app/private` (bukti klaim).
+2. **Berkas upload** — `storage/app/public` (foto laporan).
 3. **`.env`** — disimpan terpisah dan aman, tidak di-commit.
 
 Contoh backup database (Windows/XAMPP):
@@ -291,7 +282,7 @@ New-Item -ItemType Directory -Force backups | Out-Null
 Contoh backup upload:
 
 ```powershell
-Compress-Archive -Path storage\app\public, storage\app\private `
+Compress-Archive -Path storage\app\public `
   -DestinationPath "backups\uploads_$(Get-Date -Format yyyyMMdd_HHmmss).zip" -Force
 ```
 
@@ -306,8 +297,6 @@ Restore, verifikasi, dan penjadwalan dijelaskan di dokumen tersebut.
 - Password di-hash dengan bcrypt.
 - Semua input divalidasi di server; otorisasi diperiksa di backend, bukan hanya
   dengan menyembunyikan menu.
-- Bukti klaim disimpan di disk privat dan disajikan dengan header `nosniff` serta
-  `Content-Disposition` yang sesuai.
 - Foto publik dibersihkan dari metadata EXIF.
 - Log aktivitas admin tidak dapat diubah dari antarmuka.
 - Sebelum mempublikasikan laporan, admin wajib memeriksa agar detail privat tidak
@@ -322,7 +311,7 @@ di folder induk proyek.
 
 ```text
 app/
-  Enums/                  Status laporan/klaim, jenis laporan, peran
+  Enums/                  Status laporan, jenis laporan, peran
   Http/Controllers/       Controller publik, pengguna, dan admin
   Http/Middleware/        Middleware `admin`
   Models/                 Model Eloquent + aturan fillable/casts
@@ -369,7 +358,7 @@ tests/
 ## Batasan yang diketahui
 
 - Belum dideploy ke produksi; konfigurasi masih untuk pengembangan lokal.
-- Belum ada rate limiting khusus pada pembuatan laporan/klaim.
+- Belum ada rate limiting khusus pada pembuatan laporan.
 - Belum ada header keamanan global (CSP/HSTS) di seluruh halaman.
 - Penghapusan akun belum membersihkan foto yatim secara otomatis.
 - Foto laporan yang di-soft-delete masih tersimpan di disk.

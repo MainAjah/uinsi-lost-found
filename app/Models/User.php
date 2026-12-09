@@ -50,16 +50,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Klaim yang diajukan pengguna ini.
-     *
-     * @return HasMany<Claim, $this>
-     */
-    public function claims(): HasMany
-    {
-        return $this->hasMany(Claim::class, 'claimant_id');
-    }
-
-    /**
      * @return HasMany<Notification, $this>
      */
     public function notifications(): HasMany

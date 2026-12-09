@@ -2,16 +2,15 @@
 
 Panduan mencadangkan dan memulihkan **database** serta **berkas upload** UINSI Lost & Found.
 
-> Backup berisi data pribadi (email pengguna, detail privat laporan, bukti klaim).
+> Backup berisi data pribadi (email pengguna dan detail privat laporan).
 > Simpan di tempat aman, jangan di-commit ke Git, dan jangan dibagikan lewat chat.
 
 ## Apa saja yang perlu dicadangkan
 
 | Komponen | Lokasi | Isi |
 |---|---|---|
-| Database | MySQL/MariaDB `uinsi_lost_found` | akun, laporan, klaim, notifikasi, log |
+| Database | MySQL/MariaDB `uinsi_lost_found` | akun, laporan, notifikasi, log |
 | Foto laporan | `storage/app/public/reports/` | foto yang tampil di halaman publik |
-| Bukti klaim | `storage/app/private/claim-evidence/` | berkas bukti privat |
 | Konfigurasi | `.env` | kredensial; **jangan** dicadangkan ke repo |
 
 Folder `public/storage` hanyalah symlink. Yang perlu dicadangkan adalah isi
@@ -71,7 +70,7 @@ grep -c "CREATE TABLE" backups/uinsi_lost_found_*.sql
 
 ```powershell
 $stamp = Get-Date -Format yyyyMMdd_HHmmss
-Compress-Archive -Path storage\app\public, storage\app\private `
+Compress-Archive -Path storage\app\public `
   -DestinationPath "backups\uploads_$stamp.zip" -Force
 ```
 
@@ -79,7 +78,7 @@ Compress-Archive -Path storage\app\public, storage\app\private `
 
 ```bash
 tar -czf "backups/uploads_$(date +%Y%m%d_%H%M%S).tar.gz" \
-  storage/app/public storage/app/private
+  storage/app/public
 ```
 
 ## 3. Restore database
@@ -143,12 +142,11 @@ chmod -R 775 storage/app
 
 ## 5. Verifikasi setelah restore
 
-1. Buka `/laporan` — daftar laporan tampil dan pagination berjalan.
+1. Buka `/` — papan laporan tampil.
 2. Buka satu detail laporan berfoto — gambar tampil (bukan ikon rusak).
-3. Login sebagai pengguna demo — **Klaim Saya** dan **Notifikasi** tampil.
+3. Login sebagai pengguna demo — **Notifikasi** tampil.
 4. Login sebagai admin — dashboard menampilkan jumlah menunggu review.
-5. Buka bukti klaim sebagai admin — berkas privat dapat diunduh.
-6. Jalankan test:
+5. Jalankan test:
 
    ```bash
    php artisan test

@@ -59,7 +59,7 @@
                             {{ __('Barang yang hilang selalu punya jalan untuk kembali.') }}
                         </h1>
                         <p class="mt-5 max-w-md text-[15px] leading-relaxed text-stone-600">
-                            {{ __('Masuk untuk memantau laporan, mengajukan klaim kepemilikan, dan menerima notifikasi ketika ada kecocokan barang.') }}
+                            {{ __('Masuk untuk memantau laporan dan menerima notifikasi ketika ada kecocokan barang.') }}
                         </p>
 
                         <ul class="mt-8 space-y-3 text-sm text-stone-700">
